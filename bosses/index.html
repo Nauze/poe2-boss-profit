@@ -157,7 +157,7 @@ function pic(b) {
              : `<span class="av" aria-hidden="true">${esc(initials(b.name))}</span>`;
 }
 // Item art from live prices or the shared icon catalogue; a monogram when none is known.
-const icon = (name) => Site.ico(name, { cls: 'ic', url: mkt(name)?.img });
+const icon = (name, slot) => Site.ico(name, { cls: 'ic', url: mkt(name)?.img, slot });
 // A portrait that fails to load becomes a monogram (item icons are handled by site.js).
 document.addEventListener('error', (e) => {
   const t = e.target;
@@ -244,7 +244,7 @@ function renderDetail() {
   }).join('');
   const entry = b.entry.map((e) => {
     const m = mkt(e.name);
-    return `<tr><td>${icon(e.name)}${e.qty > 1 ? e.qty + '× ' : ''}${esc(e.name)}${m ? '' : ov(b.id + '|' + e.name + '|v') == null ? '<span class="tag w">no price</span>' : ''}</td>
+    return `<tr><td>${icon(e.name, 'key')}${e.qty > 1 ? e.qty + '× ' : ''}${esc(e.name)}${m ? '' : ov(b.id + '|' + e.name + '|v') == null ? '<span class="tag w">no price</span>' : ''}</td>
       <td class="n"><input type="number" min="0" step="any" data-k="${esc(b.id + '|' + e.name + '|v')}" value="${uval(ov(b.id + '|' + e.name + '|v'))}" placeholder="${uph(m)}" aria-label="Price for ${esc(e.name)}"></td>
       <td class="n">${price(b, e.name) == null ? '–' : fmt(price(b, e.name) * e.qty)}</td></tr>`;
   }).join('');
