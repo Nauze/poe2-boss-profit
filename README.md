@@ -15,7 +15,9 @@ Every page loads `/site.css` (theme colour tokens, four themes) and `/site.js` (
 2. Add one entry to `MODULES` in `site.js` (`href`, `label`, `desc`, `emblem` SVG). It then shows in the top bar and as a card on the home page.
 3. Use the theme variables (`--bg --panel --panel2 --line --ink --mute --gold --rare --magic --good --bad --well`) instead of fixed colours, so all four themes work.
 4. Prices: `await Site.ready; const p = await Site.prices();` gives `{rates, prices}` keyed by lower-case item name, in divine. Show money with `Site.fmt(div)` (follows the chaos/exalted/divine switch) and re-render on `Site.onUnit(fn)` and `Site.onLeague(fn)`.
-5. Static data (drop rates, recipes) goes in a `.js` or `.json` file inside the module's folder. Server-side work goes in `api/` and is shared code in `lib/`.
+5. Icons: every item shows its art. Use `Site.ico(name, {cls, slot, url})` for the `<img>` HTML (art from live prices or `/api/icons`, else a slot glyph such as `'ring'`/`'bow'`, else a monogram), and re-render once on `Site.icons().then(render)`.
+6. Text must fit its box: `site.css` wraps long words and `site.js` shrinks headline numbers that still overflow. Add class `fit` to any other element that must stay on one line.
+7. Static data (drop rates, recipes) goes in a `.js` or `.json` file inside the module's folder. Server-side work goes in `api/` and is shared code in `lib/`.
 
 ## Deploy on Vercel
 

@@ -22,3 +22,18 @@ html[data-skin] body{background:var(--bg);color:var(--ink)}
 .topbar select{font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-height:40px;width:auto}
 .topbar .px{font-size:13px;color:var(--mute);white-space:nowrap}
 @media(max-width:700px){.topbar{position:static}.topbar .tools{margin-left:0;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.topbar label{display:grid;gap:2px}.topbar select{width:100%}.topbar .px{display:none}}
+
+/* Item icons (Site.ico): art, a slot glyph, or a monogram when no art is known. Size with width/height on the class you pass. */
+.site-ic{width:28px;height:28px;object-fit:contain;flex:none;vertical-align:middle}
+.site-ic.mono,.site-ic.slot{display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:6px;background:var(--well);color:var(--gold);font:700 11px/1 system-ui,sans-serif;letter-spacing:.02em}
+.site-ic.slot svg{width:72%;height:72%}
+
+/* Text always fits its box: long words wrap, flex/grid children may shrink, and site.js shrinks
+   headline numbers or labels that still overflow (down to 60%). Add class "fit" to opt another element in. */
+body{overflow-wrap:break-word}
+:where(main,section,aside,article,header,footer,nav,div,li,td,th,p,h1,h2,h3,h4,label,a,span,b,strong,small){min-width:0}
+:where(h1,h2,h3,h4){overflow-wrap:break-word;hyphens:auto}
+:where(td,th){overflow-wrap:anywhere}
+:where(img,svg,video,canvas,input,select,textarea,button){max-width:100%}
+html .tag{white-space:normal;max-width:100%}
+:where(button){overflow-wrap:anywhere}

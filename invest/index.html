@@ -31,14 +31,14 @@ input[type=search]{min-width:220px}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin-top:20px}
 .pick{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:36px minmax(0,1fr);gap:4px 10px;align-items:center}
-.pick img{width:36px;height:36px;object-fit:contain;grid-row:span 2}
+.pick .site-ic{width:36px;height:36px;grid-row:span 2}
 .pick b{font-size:15px}.pick .roi{font:700 22px Cinzel,Georgia,serif;color:var(--good)}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:18px}
 th{font-size:13px;font-weight:500;color:var(--mute);text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
 th button{all:unset;cursor:pointer}th button:focus-visible{outline:2px solid var(--gold)}
 td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
 .n{text-align:right;white-space:nowrap}
-.it{display:flex;gap:10px;align-items:center}.it img{width:30px;height:30px;object-fit:contain;flex:none}
+.it{display:flex;gap:10px;align-items:center}.it .site-ic{width:30px;height:30px}
 .cat{font-size:12px;color:var(--mute)}
 .pos{color:var(--good)}.neg{color:var(--bad)}
 svg.sp{width:150px;height:34px;display:block}
@@ -114,15 +114,15 @@ function spark(r) {
     ${r.sell != null ? `<circle cx="${X(r.si)}" cy="${Y(r.sell)}" r="3" fill="${r.roi >= 0 ? 'var(--good)' : 'var(--bad)'}"/>` : ''}</svg>`;
 }
 const pct = (x) => (x > 0 ? '+' : '') + (Math.abs(x) >= 10 ? Math.round(x * 100).toLocaleString() : (x * 100).toFixed(0)) + '%';
-const img = (u) => (u ? `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span style="width:30px"></span>');
+const img = (it) => Site.ico(it.name, { url: it.img });
 
 function render() {
   const all = rows();
   const key = { roi: (r) => r.roi, buy: (r) => r.buy, sell: (r) => r.sell, now: (r) => r.now ?? -1 }[sortBy];
   all.sort((a, b) => key(b) - key(a));
-  $('#picks').innerHTML = all.slice(0, 4).map((r) => `<div class="pick">${img(r.it.img)}<b>${esc(r.it.name)}</b><span class="roi">${pct(r.roi)}</span></div>`).join('');
+  $('#picks').innerHTML = all.slice(0, 4).map((r) => `<div class="pick">${img(r.it)}<b>${esc(r.it.name)}</b><span class="roi">${pct(r.roi)}</span></div>`).join('');
   $('#rows').innerHTML = all.slice(0, shown).map((r) => `<tr>
-      <td><div class="it">${img(r.it.img)}<div>${esc(r.it.name)}<div class="cat">${esc(NAMES[r.it.cat] || r.it.cat)} · ~${Math.round(r.vol)} div/day traded early</div></div></div></td>
+      <td><div class="it">${img(r.it)}<div>${esc(r.it.name)}<div class="cat">${esc(NAMES[r.it.cat] || r.it.cat)} · ~${Math.round(r.vol)} div/day traded early</div></div></div></td>
       <td class="n">${Site.fmt(r.buy)}</td>
       <td class="n">${Site.fmt(r.sell)}${$('#sell').value === 'peak' ? `<div class="cat">day ${r.si + 1}</div>` : ''}</td>
       <td class="n ${r.roi >= 0 ? 'pos' : 'neg'}"><b>${pct(r.roi)}</b></td>
@@ -161,6 +161,7 @@ Site.onUnit(render);
 Site.onLeague(loadLive);
 load();
 Site.ready.then(loadLive);
+Site.icons().then(render);
 }
 </script>
 </body>

@@ -44,7 +44,7 @@ a.card:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .mv h3{font-size:17px;margin-bottom:6px}
 .row{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .row:first-of-type{border-top:0}
-.row img{width:28px;height:28px;object-fit:contain}
+.row .site-ic{width:28px;height:28px}
 .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .up{color:var(--good)}.down{color:var(--bad)}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
@@ -74,7 +74,7 @@ footer{font-size:13px;color:var(--mute)}
 {
 const esc = Site.esc;
 function row(p) {
-  return `<div class="row">${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span></span>'}
+  return `<div class="row">${Site.ico(p.name, { url: p.img })}
     <span>${esc(p.name)}</span><span class="n">${Site.fmt(p.div)}</span><span class="n ${p.change >= 0 ? 'up' : 'down'}">${p.change > 0 ? '+' : ''}${Math.round(p.change)}%</span></div>`;
 }
 async function movers() {
@@ -96,6 +96,7 @@ document.getElementById('cards').innerHTML = Site.modules.map((m) => `<a class="
   `<div class="card soon"><span class="emb"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 10v28M10 24h28" stroke="var(--mute)" stroke-width="4" stroke-linecap="round"/></svg></span>
     <div><h3>More on the way</h3><p>League mechanic profit, map and tablet rolls, and lineage gem sources are being built.</p></div></div>`;
 Site.ready.then(movers);
+Site.icons().then(movers);
 Site.onLeague(movers);
 Site.onUnit(movers);
 }

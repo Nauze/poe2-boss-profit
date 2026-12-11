@@ -43,3 +43,13 @@ test('empty or broken responses do not throw', () => {
   assert.deepEqual(parseExchange(null, 'x').items, []);
   assert.deepEqual(parseStash({ lines: [] }, 'x', null), []);
 });
+
+import { collectIcons } from '../lib/ninja.js';
+test('collectIcons maps names to CDN icons, first source wins', () => {
+  const m = {};
+  collectIcons(m, { lines: [{ id: 'a' }], items: [{ id: 'a', name: 'Omen of Light', image: '/gen/image/x.png' }, { id: 'b', name: 'Unlisted Orb', image: '/gen/image/y.png' }] });
+  collectIcons(m, { lines: [{ name: 'Morior Invictus', icon: 'https://web.poecdn.com/m.png' }, { name: 'Omen of Light', icon: 'https://other/z.png' }] });
+  assert.equal(m['omen of light'], 'https://web.poecdn.com/gen/image/x.png');
+  assert.equal(m['unlisted orb'], 'https://web.poecdn.com/gen/image/y.png');
+  assert.equal(m['morior invictus'], 'https://web.poecdn.com/m.png');
+});
