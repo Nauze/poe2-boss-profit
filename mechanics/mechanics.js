@@ -12,7 +12,7 @@
 // pick: true marks baskets where you choose the reward (Expedition remnants):
 // those use the best price in the basket instead of the average.
 
-export const DATA_NOTE = 'Reward sources: poe2wiki.net (Breach, Delirium, Ritual, Expedition, Abyss pages, read Dec 2026). Per-map amounts are starting guesses, not measured rates.';
+export const DATA_NOTE = 'Reward sources: poe2wiki.net (Breach, Delirium, Ritual, Expedition, Abyss pages, read Dec 2026), checked against the 1.0.0 patch notes: 1.0 changed none of these reward lists or Ritual favour costs. Per-map amounts are starting guesses, not measured rates.';
 
 const T1_OMENS = ['Omen of Sinistral Annulment', 'Omen of Dextral Annulment', 'Omen of Sinistral Erasure', 'Omen of Dextral Erasure', 'Omen of Chance', 'Omen of Sanctification'];
 const T2_OMENS = ['Omen of Whittling', 'Omen of Dextral Crystallisation', 'Omen of Sinistral Crystallisation'];
@@ -33,10 +33,10 @@ export const MECHANICS = [
   },
   {
     id: 'delirium', name: 'Delirium', tablet: 'Delirium Tablet', wiki: 'Delirium', boss: 'raven',
-    how: 'Walk through the mirror and push into the fog; deeper fog means stronger monsters with better drops. Fog-covered maps from a Grand Mirror build up to a Simulacrum, which rewards the Raven\'s Reflection.',
+    how: 'Walk through the mirror and push into the fog; deeper fog means stronger monsters with better drops. Fog-covered maps from a Grand Mirror build up to a Simulacrum, which rewards the Raven\'s Reflection. Since 1.0 the Grand Mirror\'s fog maps drop fewer Delirium Tablets, so plan to buy or keep tablets.',
     rewards: [
       { label: 'Liquid emotion (low tier)', items: ['Diluted Liquid Ire', 'Diluted Liquid Guilt', 'Diluted Liquid Greed', 'Liquid Paranoia', 'Liquid Envy', 'Liquid Disgust', 'Liquid Despair'], perMap: 5, est: true, note: 'Delirium-only currency for jewel crafts and amulet instilling.' },
-      { label: 'Liquid emotion (high tier)', items: ['Concentrated Liquid Fear', 'Concentrated Liquid Suffering', 'Concentrated Liquid Isolation', 'Potent Liquid Melancholy', 'Potent Liquid Contempt', 'Potent Liquid Ferocity'], perMap: 0.3, est: true, note: 'Three of a tier combine into the next tier at the Forgemaster\'s Bench.' },
+      { label: 'Liquid emotion (high tier)', items: ['Concentrated Liquid Fear', 'Concentrated Liquid Suffering', 'Concentrated Liquid Isolation', 'Potent Liquid Melancholy', 'Potent Liquid Contempt', 'Potent Liquid Ferocity'], perMap: 0.3, est: true, note: 'Three of a tier combine into the next tier at the Forgemaster\'s Workbench (called the Reforging Bench before 1.0).' },
       { label: 'Ancient liquid emotion', items: ['Ancient Diluted Liquid Guilt', 'Ancient Diluted Liquid Greed', 'Ancient Liquid Despair', 'Ancient Concentrated Liquid Fear', 'Ancient Concentrated Liquid Suffering', 'Ancient Concentrated Liquid Isolation', 'Ancient Potent Liquid Melancholy', 'Ancient Potent Liquid Ferocity', 'Ancient Potent Liquid Contempt'], perMap: 0.3, est: true, note: 'Only drop after allocating "I know your childhood fears..." on the atlas tree.' },
       { label: 'Simulacrum Splinters', name: 'Simulacrum Splinter', perMap: 3, est: true },
       { label: 'Simulacrum', name: 'Simulacrum', perMap: 0.02, est: true, note: 'Turns a 100% delirious fog map into a Simulacrum; completing it gives the Raven\'s Reflection.' },
@@ -55,7 +55,7 @@ export const MECHANICS = [
   },
   {
     id: 'expedition', name: 'Expedition', tablet: 'Expedition Tablet', wiki: 'Expedition', boss: 'aberration',
-    how: 'Chain explosives from the detonator over chests, monster markers and Verisium Remnants. You pick each remnant\'s runeshape, which picks its reward. Logbooks open Grand Expeditions with 15 explosives.',
+    how: 'Chain explosives from the detonator over chests, monster markers and Verisium Remnants. You pick each remnant\'s runeshape, which picks its reward. Logbooks open Grand Expeditions with 15 explosives. In 1.0 the item rarity bonus from runic modifiers was cut to 1/3 on normal and 1/2 on magic monsters, which lowers general loot here but not the rewards listed below.',
     rewards: [
       { label: 'Expedition Logbook', name: 'Expedition Logbook', perMap: 0.15, est: true },
       { label: 'Alloy from a remnant (your pick)', items: ['Celestial Alloy', "The Runebinder's Alloy", 'Transcendent Alloy', 'Sovereign Alloy', 'Mystic Alloy', 'Expansive Alloy', 'Prismatic Alloy', 'Cyclonic Alloy', 'Swift Alloy'], pick: true, perMap: 0.05, est: true, note: 'You choose the runeshape, so this uses the best-priced alloy. Lower it if you can\'t unlock that shape yet.' },
@@ -67,7 +67,7 @@ export const MECHANICS = [
   },
   {
     id: 'abyss', name: 'Abyss', tablet: 'Abyss Tablet', wiki: 'Abyss', boss: 'kulemak',
-    how: 'Kill monsters near fissures to open pits; sealing a pit spawns an Abyssal Trove with preserved bones, or an entrance to the Abyssal Depths. The Depths\' Large Trove can hold Abyssal eyes and Abyss-only lineage gems. In area level 79+ the Depths can hold a boss that drops Kulemak\'s Invitation.',
+    how: 'Kill monsters near fissures to open pits; sealing a pit spawns an Abyssal Trove with preserved bones, or an entrance to the Abyssal Depths. The Depths\' Large Trove can hold Abyssal eyes and Abyss-only lineage gems. In area level 79+ the Depths can hold a boss that drops Kulemak\'s Invitation. Since 1.0, omens in Amanamu\'s Void are a chance instead of guaranteed.',
     rewards: [
       { label: 'Gnawed bone', items: ['Gnawed Jawbone', 'Gnawed Rib', 'Gnawed Collarbone'], perMap: 1.5, est: true, note: 'From Abyssal Troves.' },
       { label: 'Preserved bone', items: ['Preserved Jawbone', 'Preserved Rib', 'Preserved Collarbone', 'Preserved Vertebrae', 'Preserved Cranium'], perMap: 1, est: true },
@@ -79,7 +79,7 @@ export const MECHANICS = [
   },
   {
     id: 'conquerors', name: 'Conquerors of Wraeclast', league: true, wiki: 'Conquerors_of_Wraeclast',
-    how: 'The 1.0 league mechanic: recruit troops, defend villages and storm castles. Castle treasuries give gold, items and currency that adds Forgemarks to rares (reforged into fractured mods); endgame Sanguar castles give Bloodvials for Bloodmarks. Commanders can run maps for you while offline.',
+    how: 'The 1.0 league mechanic: recruit troops, defend villages and storm castles. Castle treasuries give gold, items and a new crafting material that adds Forgemarks to rares, reforged at the Forgemaster\'s Workbench into locked fractured mods; endgame Sanguar castles give Bloodvials for Bloodmarks. Commanders can run maps for you while offline.',
     rewards: [],
     pending: 'poe.ninja has no category for the league\'s new currency yet, so this one can\'t be priced. It will be added once poe.ninja lists Forgemark and Bloodvial items.',
   },
