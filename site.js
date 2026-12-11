@@ -14,6 +14,9 @@
     { href: '/invest/', label: 'Investments',
       desc: "Buy early, sell later: what gained most between early and late last league, and what's cheaper now.",
       emblem: '<path d="M6 38 18 26l8 8 16-18" fill="none" stroke="var(--good)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 14h9v9" fill="none" stroke="var(--good)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' },
+    { href: '/mechanics/', label: 'League mechanics',
+      desc: 'Breach, Delirium, Ritual, Expedition and Abyss ranked by what their rewards are worth per map, with a log to check it against your own maps.',
+      emblem: '<rect x="6" y="26" width="8" height="16" rx="2" fill="var(--magic)"/><rect x="20" y="16" width="8" height="26" rx="2" fill="var(--rare)"/><rect x="34" y="6" width="8" height="36" rx="2" fill="var(--gold)"/>' },
   ];
   const SKINS = [['lilac', 'Lilac night'], ['dusk', 'Dusk'], ['amethyst', 'Amethyst'], ['lavender', 'Lavender (light)']];
   const get = (k, d) => { try { const v = localStorage.getItem('site:' + k); return v == null ? d : v; } catch { return d; } };

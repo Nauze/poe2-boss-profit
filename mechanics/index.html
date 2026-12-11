@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>League mechanics · PoE2 Profit Tools</title>
+<meta name="claude:search" content="A Path of Exile 2 league mechanic profit ranking. Compares Breach, Delirium, Ritual, Expedition and Abyss by the value of their specific rewards per map, priced live from poe.ninja, with editable per-map amounts, a run log, and a Ritual tribute value table.">
+<link rel="stylesheet" href="/site.css">
+<script src="/site.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a loot ledger kept by an exile; terse, numeric, honest about what is guessed.
+   IDEA: each league mechanic is a stall at a market; the ranking says which stall pays, the detail opens its till.
+   PICTURE: ranking with value bars, then the chosen mechanic's reward table with share bars and a run log.
+   LAYOUT: controls strip, ranking, then detail in two columns that stack under 900px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3efe7,#121110);--panel:light-dark(#fffdf8,#1c1a18);--line:light-dark(#d9d1c2,#2e2a26);
+--ink:light-dark(#1d1a16,#e9e2d4);--dim:light-dark(#6b6357,#9a9081);--uniq:light-dark(#a8501a,#e0843d);
+--gold:light-dark(#8a6a12,#d8b45a);--gain:light-dark(#2f6b2a,#7dbb6a);--loss:light-dark(#a3261d,#e0665a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Cinzel,Georgia,serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4vw,44px)}h2{font-size:clamp(22px,2.6vw,30px)}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1280px;margin:0 auto}
+header.band{padding-bottom:8px}
+.sub{color:var(--dim);margin:8px 0 0;max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin-top:18px}
+label{display:grid;gap:4px;font-size:13px;color:var(--dim)}
+select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:44px}
+input[type=number]{width:7.5em;text-align:right}
+button{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--uniq);outline-offset:2px}
+.seg{display:flex}.seg button{border-radius:0}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}
+.status{font-size:13px;color:var(--dim)}.status b{color:var(--ink)}.warn{color:var(--loss)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:13px;font-weight:500;color:var(--dim);text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.n{text-align:right;white-space:nowrap}
+.rank tr[data-id]{cursor:pointer}.rank tr[data-id]:hover{background:var(--panel)}
+.rank tr.sel{background:var(--panel2)}
+.bname{font-weight:600}.mech{font-size:13px;color:var(--dim)}
+.pbar{position:relative;height:10px;background:var(--well,#26231f);border-radius:5px;min-width:80px}
+.pbar i{position:absolute;top:0;bottom:0;border-radius:5px}
+.dimv{color:var(--dim)}.pos{color:var(--gain)}.neg{color:var(--loss)}.gold{color:var(--gold)}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;margin-top:18px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.uname{color:var(--uniq);font-weight:600}
+.who{display:flex;gap:12px;align-items:center}
+.av{flex:none;width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:50% 25%;background:var(--panel2);border:2px solid var(--line);display:grid;place-items:center;font:700 16px Cinzel,Georgia,serif;color:var(--gold)}
+.sel .av{border-color:var(--uniq)}
+.hero{display:flex;gap:20px;align-items:center}
+.hero .av{width:clamp(96px,14vw,150px);height:clamp(96px,14vw,150px);border-radius:14px;font-size:40px;border-width:3px;box-shadow:0 8px 24px rgb(0 0 0/.35)}
+.ic{width:28px;height:28px;object-fit:contain;vertical-align:middle;margin-right:8px}
+.ic.none{display:inline-block}
+@media(max-width:600px){.av{width:38px;height:38px;font-size:13px}.hero{gap:14px}.ic{width:22px;height:22px;margin-right:6px}}
+.tag{display:inline-block;font-size:12px;padding:1px 6px;border-radius:4px;border:1px solid var(--line);color:var(--dim);margin-left:6px;white-space:nowrap}
+.tag.w{border-color:var(--loss);color:var(--loss)}
+td input[type=number]{width:6.5em;min-height:36px;padding:4px 8px;font-size:15px}
+.big{font-family:Cinzel,Georgia,serif;font-size:clamp(30px,4vw,46px);line-height:1.05}
+.kv{display:grid;grid-template-columns:auto auto;gap:6px 18px;justify-content:start;margin:12px 0}
+.kv span:nth-child(odd){color:var(--dim);font-size:14px}
+.hist{display:flex;align-items:flex-end;gap:2px;height:140px;margin-top:12px;border-bottom:1px solid var(--line)}
+.hist i{flex:1;min-height:1px;border-radius:2px 2px 0 0}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--dim)}
+.scroll{overflow-x:auto}
+.note{font-size:13px;color:var(--dim);margin-top:10px}
+a{color:var(--uniq)}
+footer{font-size:13px;color:var(--dim)}
+@media(max-width:600px){table{font-size:14px}.hide-s{display:none}td,th{padding:8px 5px}}
+@media(prefers-reduced-motion:no-preference){.pbar i,.hist i{transition:width .3s,height .3s}}
+.mk{width:12px;height:12px;border-radius:3px;display:inline-block;margin-right:10px;flex:none}
+.basket{font-size:13px;color:var(--dim);margin-top:4px}
+.basket summary{cursor:pointer;width:max-content}
+.basket ul{margin:6px 0 0;padding-left:18px}
+.basket li{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:380px;padding:2px 0}
+.basket li .ic{width:22px;height:22px}
+.ic.mono{display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:4px;font:700 13px Cinzel,Georgia,serif;color:var(--gold);background:var(--panel2)}
+.pending{border-style:dashed}
+.share{height:8px;background:var(--well,#26231f);border-radius:4px;min-width:60px}
+.share i{display:block;height:100%;border-radius:4px;background:var(--gold)}
+h3{font:600 16px Inter,system-ui,sans-serif;margin:0 0 8px}
+td.lbl{min-width:12em}
+.log td input[type=number]{width:5.5em}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Which league mechanic pays best right now</h1>
+  <p class="sub">Breach, Delirium, Ritual, Expedition and Abyss ranked by what their own rewards are worth per map, priced live from poe.ninja. Which items each one drops comes from poe2wiki.net. How many per map is a guess until you log your own maps, so every amount is editable.</p>
+  <div class="bar">
+    <label>Maps per hour<input id="mph" type="number" min="1" max="60" step="1"></label>
+    <button id="refresh">Refresh prices</button>
+    <div class="status" id="status">Loading prices…</div>
+  </div>
+</header>
+
+<section class="band" style="padding-top:12px">
+  <div class="scroll"><table class="rank">
+    <thead><tr><th>Mechanic</th><th class="n">Per map</th><th class="n">Per hour</th><th class="hide-s"></th><th class="hide-s">Biggest earner</th><th class="n hide-s">Amounts from</th></tr></thead>
+    <tbody id="rank"></tbody>
+  </table></div>
+  <p class="note" id="datanote"></p>
+</section>
+
+<section class="band" id="detail" style="padding-top:0"></section>
+
+<footer class="band">
+  Prices: <a href="https://poe.ninja/poe2/economy">poe.ninja</a>, refreshed about hourly, cached here for 15 minutes. Reward sources: <a href="https://www.poe2wiki.net/wiki/Map_mechanic">poe2wiki.net</a>; GGG publishes no drop rates and the wiki gives no per-map amounts for these encounters, so the starting amounts are guesses. Values count only each mechanic's own rewards, not the normal map loot you get anyway. Fan-made tool, not affiliated with or endorsed by Grinding Gear Games.
+</footer>
+
+<script type="module">
+import { MECHANICS, TRIBUTE, DATA_NOTE } from './mechanics.js';
+{
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get(k, d) { try { const v = localStorage.getItem('mech:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+                set(k, v) { try { localStorage.setItem('mech:' + k, JSON.stringify(v)); } catch {} } };
+
+const COLORS = { breach: '#b06cff', delirium: '#9aa3b5', ritual: '#e0525a', expedition: '#5fb3d9', abyss: '#6fcf6f', conquerors: '#e0a84f' };
+let market = { prices: {}, rates: null };
+let over = store.get('over', {});   // "mech|label|n": per-map amount, "mech|label|v": price in divine, "mech|_cost": cost per map
+let runs = store.get('runs', {});   // {mech: {maps, got: {label: count}}}
+let mph = store.get('mph', 8);
+let sel = location.hash.slice(1) || store.get('sel', MECHANICS[0].id);
+if (!MECHANICS.some((m) => m.id === sel)) sel = MECHANICS[0].id;
+
+const mkt = (name) => market.prices[name.toLowerCase()] || null;
+const ov = (k) => (k in over ? over[k] : null);
+// Values are stored in divine; the top bar's "Prices in" picker sets the display unit for every module.
+const fmt = (div, sign) => Site.fmt(div, sign);
+
+// Market price of a reward in divine: one item, the average of a basket, or the best of a basket you choose from.
+function basePrice(r) {
+  if (r.name) return mkt(r.name)?.div ?? null;
+  const ps = r.items.map((n) => mkt(n)?.div).filter((v) => v != null);
+  if (!ps.length) return null;
+  return r.pick ? Math.max(...ps) : ps.reduce((a, b) => a + b, 0) / ps.length;
+}
+const price = (m, r) => ov(`${m.id}|${r.label}|v`) ?? basePrice(r);
+function amount(m, r) {
+  const log = runs[m.id];
+  if (log?.maps > 0 && log.got?.[r.label] != null) return { n: log.got[r.label] / log.maps, from: 'runs' };
+  const o = ov(`${m.id}|${r.label}|n`);
+  if (o != null) return { n: o, from: 'you' };
+  return { n: r.perMap, from: r.est ? 'guess' : 'wiki' };
+}
+
+function calc(m) {
+  let ev = 0, priced = 0;
+  const rows = m.rewards.map((r) => {
+    const a = amount(m, r), v = price(m, r);
+    const val = v == null ? null : a.n * v;
+    if (val != null) { ev += val; priced++; }
+    return { r, a, v, val };
+  });
+  const cost = ov(`${m.id}|_cost`) ?? 0;
+  const net = ev - cost;
+  const top = rows.filter((x) => x.val != null).sort((x, y) => y.val - x.val)[0] || null;
+  const from = [...new Set(rows.map((x) => x.a.from))];
+  return { rows, ev, cost, net, top, priced, from };
+}
+
+const fromLabel = (from) => from.includes('runs') && from.length === 1 ? '<span class="tag">your runs</span>'
+  : from.includes('guess') ? '<span class="tag w" title="Per-map amounts are starting guesses">guesses</span>'
+  : '<span class="tag">your numbers</span>';
+
+function renderRank() {
+  const list = MECHANICS.map((m) => ({ m, c: calc(m) })).sort((x, y) => (y.m.pending ? -1e15 : y.c.net) - (x.m.pending ? -1e15 : x.c.net));
+  const max = Math.max(1e-9, ...list.map((x) => Math.abs(x.c.net)));
+  $('#rank').innerHTML = list.map(({ m, c }) => {
+    const w = Math.abs(c.net) / max * 100;
+    return `<tr data-id="${m.id}" class="${m.id === sel ? 'sel' : ''}" tabindex="0">
+      <td><div class="who"><span class="mk" style="background:${COLORS[m.id]}"></span><div><div class="bname">${esc(m.name)}</div><div class="mech">${m.league ? '1.0 league mechanic' : esc(m.tablet)}</div></div></div></td>
+      ${m.pending ? `<td class="n dimv" colspan="2">not priced yet</td><td class="hide-s"></td><td class="hide-s dimv">–</td><td class="hide-s"></td>` : `
+      <td class="n gold"><b>${fmt(c.net)}</b></td>
+      <td class="n">${fmt(c.net * mph)}</td>
+      <td class="hide-s" style="width:16%"><div class="pbar"><i style="left:0;width:${w}%;background:${c.net >= 0 ? 'var(--gain)' : 'var(--loss)'}"></i></div></td>
+      <td class="hide-s">${c.top ? iconFor(c.top.r) + esc(c.top.r.label) + ` <span class="dimv">${Math.round(c.top.val / Math.max(c.ev, 1e-12) * 100)}%</span>` : '–'}</td>
+      <td class="n hide-s">${fromLabel(c.from)}</td>`}</tr>`;
+  }).join('');
+}
+
+// Every item gets its own icon: poe.ninja's (GGG CDN) first, then the poe2wiki.net file of the same name,
+// and if both fail a lettered tile so the row never looks empty.
+const WIKI_ICON = (n) => 'https://www.poe2wiki.net/wiki/Special:FilePath/' + encodeURIComponent(n.replace(/ /g, '_') + '_inventory_icon.png');
+const mono = (n) => n.replace(/^(The|Omen of( the)?|Refined|Ancient|Liquid|Preserved|Gnawed) /g, '').replace(/^(The|the) /, '')[0] || '?';
+function ic(n) {
+  const src = mkt(n)?.img || WIKI_ICON(n);
+  return `<img class="ic" src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-n="${esc(n)}" title="${esc(n)}">`;
+}
+// A basket shows the icon of its most valuable item.
+const iconFor = (r) => ic(r.name || [...r.items].sort((a, b) => (mkt(b)?.div ?? -1) - (mkt(a)?.div ?? -1))[0]);
+document.addEventListener('error', (e) => {
+  const t = e.target;
+  if (!t.matches?.('img.ic')) return;
+  const wiki = WIKI_ICON(t.dataset.n);
+  if (t.src !== wiki && !t.dataset.tried) { t.dataset.tried = 1; t.src = wiki; return; }
+  const sp = document.createElement('span'); sp.className = 'ic mono'; sp.textContent = mono(t.dataset.n); sp.title = t.dataset.n; t.replaceWith(sp);
+}, true);
+
+function basketList(r) {
+  if (!r.items) return '';
+  const rows = r.items.map((n) => ({ n, v: mkt(n)?.div })).sort((a, b) => (b.v ?? -1) - (a.v ?? -1));
+  return `<details class="basket"><summary>${r.pick ? 'Best of' : 'Average of'} ${r.items.length} items</summary><ul>${rows.map((x) =>
+    `<li><span>${ic(x.n)}${esc(x.n)}</span><span>${x.v == null ? 'no price' : fmt(x.v)}</span></li>`).join('')}</ul></details>`;
+}
+
+function tributeCard() {
+  const rows = TRIBUTE.map((t) => {
+    const v = mkt(t.name)?.div ?? null, mid = (t.cost[0] + t.cost[1]) / 2;
+    return { ...t, v, mid, per: v == null ? null : v / mid * 1000 };
+  }).sort((a, b) => (b.per ?? -1) - (a.per ?? -1));
+  return `<div class="card" style="margin-top:28px"><h3>Best use of tribute</h3>
+    <p class="note" style="margin-top:0">Value per 1,000 tribute, using each favour's cost range from the wiki (middle of the range). Buy from the top of this list when it's offered.</p>
+    <div class="scroll"><table><thead><tr><th>Favour</th><th class="n">Tier</th><th class="n">Tribute</th><th class="n">Price</th><th class="n">Per 1k tribute</th></tr></thead><tbody>
+    ${rows.map((t) => `<tr><td>${ic(t.name)}${esc(t.name)}</td><td class="n">${t.tier}</td><td class="n">${t.cost[0] === t.cost[1] ? t.cost[0].toLocaleString() : t.cost[0].toLocaleString() + '–' + t.cost[1].toLocaleString()}</td>
+      <td class="n">${fmt(t.v)}</td><td class="n gold">${fmt(t.per)}</td></tr>`).join('')}
+    </tbody></table></div></div>`;
+}
+
+function renderDetail() {
+  const m = MECHANICS.find((x) => x.id === sel), c = calc(m);
+  const wiki = `<a href="https://www.poe2wiki.net/wiki/${esc(m.wiki)}">Wiki page</a>`;
+  const boss = m.boss ? ` · <a href="/bosses/#${esc(m.boss)}">Its pinnacle boss</a>` : '';
+  if (m.pending) {
+    $('#detail').innerHTML = `<h2><span class="mk" style="background:${COLORS[m.id]}"></span>${esc(m.name)}</h2>
+      <p class="sub">${esc(m.how)} ${wiki}</p>
+      <div class="card pending" style="margin-top:18px"><p style="margin:0">${esc(m.pending)}</p></div>`;
+    return;
+  }
+  const log = runs[m.id] || { maps: 0, got: {} };
+  const rows = c.rows.map(({ r, a, v, val }) => {
+    const tags = [];
+    if (a.from === 'guess') tags.push('<span class="tag w" title="Starting guess, not a measured rate">guess</span>');
+    if (a.from === 'runs') tags.push('<span class="tag">your runs</span>');
+    if (ov(`${m.id}|${r.label}|v`) != null) tags.push('<span class="tag">your price</span>');
+    else if (v == null) tags.push('<span class="tag w">no price</span>');
+    const mk = r.name && mkt(r.name);
+    if (mk?.vol != null && mk.vol < 5) tags.push('<span class="tag w" title="Very little trade volume on poe.ninja">thin market</span>');
+    const share = val == null || c.ev <= 0 ? 0 : val / c.ev * 100;
+    const base = basePrice(r);
+    return `<tr>
+      <td class="lbl">${iconFor(r)}<span class="uname">${esc(r.label)}</span>${tags.join('')}
+        ${r.note ? `<div class="basket">${esc(r.note)}</div>` : ''}${basketList(r)}</td>
+      <td class="n"><input type="number" min="0" step="any" data-k="${esc(m.id + '|' + r.label + '|n')}" value="${ov(m.id + '|' + r.label + '|n') ?? ''}" placeholder="${r.perMap}" aria-label="Amount per map for ${esc(r.label)}" ${a.from === 'runs' ? 'disabled title="Set by your run log"' : ''}></td>
+      <td class="n"><input type="number" min="0" step="any" data-k="${esc(m.id + '|' + r.label + '|v')}" value="${ov(m.id + '|' + r.label + '|v') ?? ''}" placeholder="${base == null ? '?' : +base.toPrecision(3)}" aria-label="Price in divine for ${esc(r.label)}"></td>
+      <td class="n gold">${fmt(val)}</td>
+      <td style="width:12%"><div class="share"><i style="width:${share}%"></i></div></td></tr>`;
+  }).join('');
+  const logRows = m.rewards.map((r) => `<tr><td>${iconFor(r)}${esc(r.label)}</td><td class="n"><input type="number" min="0" step="1" data-log="${esc(r.label)}" value="${log.got?.[r.label] ?? ''}" aria-label="How many ${esc(r.label)} you got"></td>
+    <td class="n">${log.maps > 0 && log.got?.[r.label] != null ? (log.got[r.label] / log.maps).toPrecision(3) : '–'}</td></tr>`).join('');
+  $('#detail').innerHTML = `
+    <h2><span class="mk" style="background:${COLORS[m.id]}"></span>${esc(m.name)}</h2>
+    <p class="sub">${esc(m.how)} ${wiki}${boss}</p>
+    <div class="grid">
+      <div class="card">
+        <div class="scroll"><table>
+          <thead><tr><th>Reward</th><th class="n">Per map</th><th class="n">Price (div)</th><th class="n">Value / map</th><th></th></tr></thead>
+          <tbody>${rows}</tbody></table></div>
+        <p class="note">Blank boxes use the greyed default: a guessed amount per map, and the poe.ninja price. "Average of" rewards use the mean price of their items because you can't choose which one drops.</p>
+      </div>
+      <div>
+        <div class="card">
+          <div class="status">${esc(m.name)} rewards per map</div>
+          <div class="big gold">${fmt(c.net)}</div>
+          <div class="kv"><span>Per hour at ${mph} maps</span><b>${fmt(c.net * mph)}</b>
+            <span>Reward value</span><b>${fmt(c.ev)}</b><span>Your costs</span><b>${fmt(c.cost)}</b>
+            <span>Rewards with a price</span><b class="${c.priced < c.rows.length ? 'warn' : ''}">${c.priced} of ${c.rows.length}</b></div>
+          <div class="bar"><label>Tablet and other costs per map (div)<input type="number" min="0" step="any" data-k="${m.id}|_cost" value="${ov(m.id + '|_cost') ?? ''}" placeholder="0"></label></div>
+          <div class="bar"><button id="reset">Reset my edits for ${esc(m.name)}</button></div>
+        </div>
+        <div class="card log" style="margin-top:20px"><h3>Check it with your own maps</h3>
+          <p class="note" style="margin-top:0">Run some maps with this mechanic, then type how many maps and what you picked up. Your averages replace the guesses above.</p>
+          <div class="bar" style="margin-top:0"><label>Maps run<input type="number" min="0" step="1" id="logmaps" value="${log.maps || ''}" placeholder="0"></label></div>
+          <table><thead><tr><th>Reward</th><th class="n">You got</th><th class="n">Per map</th></tr></thead><tbody>${logRows}</tbody></table>
+          <div class="bar"><button id="clearlog">Clear log</button></div>
+        </div>
+      </div>
+    </div>
+    ${m.tribute ? tributeCard() : ''}`;
+}
+
+function render() { renderRank(); renderDetail(); }
+
+$('#rank').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-id]'); if (tr) pick(tr.dataset.id); });
+$('#rank').addEventListener('keydown', (e) => { const tr = e.target.closest('tr[data-id]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(tr.dataset.id); } });
+function pick(id) { sel = id; store.set('sel', id); history.replaceState(null, '', '#' + id); render(); $('#detail').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+addEventListener('hashchange', () => { const id = location.hash.slice(1); if (MECHANICS.some((m) => m.id === id)) { sel = id; render(); } });
+
+$('#detail').addEventListener('change', (e) => {
+  const t = e.target, num = t.value === '' || !Number.isFinite(+t.value) ? null : +t.value;
+  if (t.id === 'logmaps' || t.dataset.log) {
+    const log = runs[sel] ||= { maps: 0, got: {} };
+    if (t.id === 'logmaps') log.maps = num || 0;
+    else if (num == null) delete log.got[t.dataset.log]; else log.got[t.dataset.log] = num;
+    store.set('runs', runs); render(); return;
+  }
+  const k = t.dataset.k; if (!k) return;
+  if (num == null) delete over[k]; else over[k] = num;
+  store.set('over', over); render();
+});
+$('#detail').addEventListener('click', (e) => {
+  if (e.target.id === 'reset') { for (const k of Object.keys(over)) if (k.startsWith(sel + '|')) delete over[k]; store.set('over', over); render(); }
+  if (e.target.id === 'clearlog') { delete runs[sel]; store.set('runs', runs); render(); }
+});
+$('#mph').value = mph;
+$('#mph').onchange = (e) => { mph = Math.max(1, Math.min(60, +e.target.value || 8)); store.set('mph', mph); render(); };
+
+Site.onUnit(() => render());
+
+async function loadPrices() {
+  $('#status').textContent = 'Loading prices…';
+  try {
+    const j = await Site.prices();
+    market = j;
+    const when = new Date(j.fetchedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    $('#status').innerHTML = `<b>${Object.keys(j.prices).length}</b> prices for ${esc(j.league)} from poe.ninja, fetched ${esc(when)}` +
+      (j.rates?.chaos && j.rates?.exalted ? ` · 1 div = ${+j.rates.chaos.toPrecision(3)} c = ${Math.round(j.rates.exalted)} ex` : '');
+  } catch (e) {
+    market = { prices: {}, rates: null };
+    $('#status').innerHTML = `<span class="warn">Couldn't load poe.ninja prices (${esc(e.message)}).</span> Type prices into the reward table.`;
+  }
+  render();
+}
+Site.onLeague(loadPrices);
+$('#refresh').onclick = () => Site.refresh();
+
+$('#datanote').textContent = DATA_NOTE + ' Values count only each mechanic\'s own rewards, on top of normal map loot.';
+render();
+Site.ready.then(loadPrices);
+}
+</script>
+</body>
+</html>
