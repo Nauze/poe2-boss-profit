@@ -4,10 +4,22 @@ Path of Exile 2 money-making modules, priced live from poe.ninja:
 
 - `/` home: module list and market movers (biggest 7-day price changes).
 - `/bosses/` pinnacle boss profit: key cost in, unique drops out, editable chances and prices, run simulator.
+- `/mechanics/` league mechanics: Breach, Delirium, Ritual, Expedition, Abyss ranked by reward value per map; reward lists from poe2wiki.net, per-map amounts are editable guesses (`mechanics/mechanics.js`, `est: true`), with a run log that replaces them and a Ritual tribute value table.
 - `/rolls/` map and tablet rolls: waystone and tablet mods that sell, guide price ranges (sourced, marked guesses), live craft cost and unique tablet prices, prefilled trade searches.
 - `/craft/` craft planner: meta rare gear, craft flowcharts, expected cost from live currency prices, sell-price check via the official trade site (opened by you; nothing calls the trade API).
 
-Every page loads `/site.css` (theme colour tokens, four themes) and `/site.js` (top bar, shared league picker, cached price loader `Site.prices()`). A new module is a folder with an `index.html` that includes those two files, plus a line in `MODULES` in `site.js`.
+- `/invest/` league investments: last league's daily price history (via `api/history.js`), buy-day vs sell-day gains, and what's cheaper now.
+
+Every page loads `/site.css` (theme colour tokens, four themes) and `/site.js` (top bar, shared league picker, cached price loader `Site.prices()`). 
+## Adding a module
+
+1. Make a folder, e.g. `gems/`, with an `index.html` whose `<head>` has `<link rel="stylesheet" href="/site.css">` and `<script src="/site.js"></script>`. The top bar appears on its own.
+2. Add one entry to `MODULES` in `site.js` (`href`, `label`, `desc`, `emblem` SVG). It then shows in the top bar and as a card on the home page.
+3. Use the theme variables (`--bg --panel --panel2 --line --ink --mute --gold --rare --magic --good --bad --well`) instead of fixed colours, so all four themes work.
+4. Prices: `await Site.ready; const p = await Site.prices();` gives `{rates, prices}` keyed by lower-case item name, in divine. Show money with `Site.fmt(div)` (follows the chaos/exalted/divine switch) and re-render on `Site.onUnit(fn)` and `Site.onLeague(fn)`.
+5. Icons: every item shows its art. Use `Site.ico(name, {cls, slot, url})` for the `<img>` HTML (art from live prices or `/api/icons`, else a slot glyph such as `'ring'`/`'bow'`, else a monogram), and re-render once on `Site.icons().then(render)`.
+6. Text must fit its box: `site.css` wraps long words and `site.js` shrinks headline numbers that still overflow. Add class `fit` to any other element that must stay on one line.
+7. Static data (drop rates, recipes) goes in a `.js` or `.json` file inside the module's folder. Server-side work goes in `api/` and is shared code in `lib/`.
 
 ## Deploy on Vercel
 

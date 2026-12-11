@@ -1,0 +1,6 @@
+{
+  "functions": {
+    "api/history.js": { "maxDuration": 60 },
+    "api/icons.js": { "maxDuration": 60 }
+  }
+}

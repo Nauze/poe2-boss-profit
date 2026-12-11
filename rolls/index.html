@@ -79,8 +79,6 @@ td img.uimg{width:28px;height:28px;object-fit:contain;vertical-align:middle;marg
   <div class="bar">
     <div><span class="lbl">Show</span><div class="seg" id="kind">
       <button data-k="all" class="on">All</button><button data-k="tablet">Tablets</button><button data-k="waystone">Waystones</button></div></div>
-    <div><span class="lbl">Prices in</span><div class="seg" id="unit">
-      <button data-u="div">Divine</button><button data-u="chaos">Chaos</button><button data-u="ex">Exalted</button></div></div>
     <button id="refresh" title="Reload poe.ninja prices">Refresh prices</button>
   </div>
   <p class="status" id="status">Loading prices…</p>
@@ -117,8 +115,9 @@ const $ = (s) => document.querySelector(s);
 const store = { get(k, d) { try { const v = localStorage.getItem('rolls:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('rolls:' + k, JSON.stringify(v)); } catch {} } };
 
-// Shared with the other modules: plain string in localStorage site:unit.
-let unit = (() => { try { return localStorage.getItem('site:unit') || 'chaos'; } catch { return 'chaos'; } })();
+// Price unit comes from the shared "Prices in" picker in the top bar.
+let unit = Site.unit || 'chaos';
+Site.onUnit?.((u) => { unit = u; render(); });
 let kind = store.get('kind', 'all');
 let market = { prices: {}, rates: null };
 // Prices you saw on the trade site: {rollId: {div, at}}. They replace the guide range in ranking.
@@ -140,7 +139,7 @@ function fmt2(v, u) {
 const mkt = (name) => market.prices[name.toLowerCase()] || null;
 // Icon <img>; hides itself if the image fails so a broken link never shows.
 const ico = (src, cls = 'ic') => (src ? `<img class="${cls}" src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">` : '');
-const curIcon = (n) => mkt(n)?.img || CURRENCY_ICONS[n.toLowerCase()] || null;
+const curIcon = (n) => mkt(n)?.img || Site.iconUrl?.(n) || CURRENCY_ICONS[n.toLowerCase()] || null;
 
 function cost(r) {
   if (!r.cost) return null;
@@ -172,7 +171,6 @@ function tradeUrl(r) {
 }
 
 function render() {
-  document.querySelectorAll('#unit button').forEach((b) => b.classList.toggle('on', b.dataset.u === unit));
   document.querySelectorAll('#kind button').forEach((b) => b.classList.toggle('on', b.dataset.k === kind));
   const rows = ROLLS.filter((r) => kind === 'all' || r.kind === kind).map((r) => ({ r, s: sellDiv(r), c: cost(r) }));
   // Sort by sell midpoint; rows we can't convert yet (no rate) fall back to the source unit order.
@@ -218,7 +216,7 @@ function render() {
 
   const tabs = Object.values(market.prices).filter((p) => p.src === 'UniqueTablets').sort((a, b) => b.div - a.div);
   $('#uniques').innerHTML = tabs.length
-    ? `<table><thead><tr><th>Tablet</th><th class="n">Price</th><th class="n">7-day change</th></tr></thead><tbody>${tabs.map((p) => `<tr><td>${ico(p.img || UNIQUE_TABLET_ICONS[p.name.toLowerCase()], 'uimg')}<span class="uname">${esc(p.name)}</span></td><td class="n">${fmt(p.div)}</td><td class="n ${p.change > 0 ? 'pos' : p.change < 0 ? 'neg' : ''}">${p.change == null ? '–' : (p.change > 0 ? '+' : '') + p.change.toFixed(0) + '%'}</td></tr>`).join('')}</tbody></table>`
+    ? `<table><thead><tr><th>Tablet</th><th class="n">Price</th><th class="n">7-day change</th></tr></thead><tbody>${tabs.map((p) => `<tr><td>${ico(p.img || Site.iconUrl?.(p.name) || UNIQUE_TABLET_ICONS[p.name.toLowerCase()], 'uimg')}<span class="uname">${esc(p.name)}</span></td><td class="n">${fmt(p.div)}</td><td class="n ${p.change > 0 ? 'pos' : p.change < 0 ? 'neg' : ''}">${p.change == null ? '–' : (p.change > 0 ? '+' : '') + p.change.toFixed(0) + '%'}</td></tr>`).join('')}</tbody></table>`
     : '<p class="fine">No unique tablet prices from poe.ninja for this league yet. New leagues take a few hours to fill in.</p>';
 }
 
@@ -232,7 +230,6 @@ document.addEventListener('change', (e) => {
   if (v > 0) checked[id] = { div: v / (rate(unit) || 1), at: Date.now() }; else delete checked[id];
   store.set('checked', checked); render();
 });
-$('#unit').onclick = (e) => { const u = e.target.dataset.u; if (u) { unit = u; try { localStorage.setItem('site:unit', u); } catch {} render(); } };
 $('#kind').onclick = (e) => { const k = e.target.dataset.k; if (k) { kind = k; store.set('kind', k); render(); } };
 $('#refresh').onclick = () => Site.refresh();
 
@@ -256,6 +253,7 @@ $('#datanote').textContent = DATA_NOTE;
 $('#sources').innerHTML = Object.values(SOURCES).map((s) => `<li><a href="${s.url}" target="_blank" rel="noopener">${esc(s.label)}</a></li>`).join('');
 render();
 Site.ready.then(loadPrices);
+Site.icons?.().then(render);
 </script>
 </body>
 </html>
