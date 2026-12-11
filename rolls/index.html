@@ -39,6 +39,7 @@ button.sm{min-height:34px;padding:4px 10px;font-size:13px;font-weight:500}
 .roll h3{color:var(--ink);font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:17px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
 .mods{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:4px}
 .mods li{color:var(--rare);font-size:15px;padding-left:14px;position:relative}
+.cp{min-height:28px;padding:1px 8px;font-size:12px;margin-left:4px;vertical-align:baseline}
 .mods li::before{content:"";position:absolute;left:2px;top:.6em;width:5px;height:5px;background:var(--rare);transform:rotate(45deg)}
 .why{color:var(--mute);font-size:14px;margin:10px 0 0}
 .money{display:grid;gap:6px;align-content:start}
@@ -100,7 +101,7 @@ td img.uimg{width:28px;height:28px;object-fit:contain;vertical-align:middle;marg
   <h2 id="s-h">How to use this</h2>
   <ol class="src">
     <li>Paste a roll's stash search into your stash to highlight matching waystones or tablets.</li>
-    <li>Open its trade search. It fills the item type, tier and the league picked in the top bar (switch it there if it shows Standard); add the mods listed on the card with <i>Add Stat Filter</i>, then look at the 5 to 10 cheapest listings.</li>
+    <li>Open its trade search. It fills the item type, the key mods, tier and the league picked in the top bar (switch it there if it shows Standard). To add another mod, press its Copy button, click <i>Add Stat Filter</i> and paste. Then look at the 5 to 10 cheapest listings.</li>
     <li>Type the price you saw into the card's "I saw it on trade for" box. Your price replaces the guide range and re-ranks the list. It is saved in this browser; clear the box to go back to the guide.</li>
     <li>Price yours a little under the cheapest similar listing to sell fast. Tablets worth under about 5 ex are not worth listing.</li>
   </ol>
@@ -136,6 +137,8 @@ function fmt2(v, u) {
   const s = a >= 1000 ? Math.round(v).toLocaleString() : a >= 100 ? v.toFixed(0) : a >= 10 ? v.toFixed(1) : a >= 1 ? v.toFixed(2) : v.toFixed(3);
   return s + ' ' + ({ div: 'div', ex: 'ex', chaos: 'c' }[u]);
 }
+// Text to paste into the trade site's "Add Stat Filter" box: the mod without numbers and notes.
+const modSearch = (m) => m.replace(/\(.*?\)/g, '').replace(/[#%+\d–-]+/g, ' ').replace(/\s+/g, ' ').trim();
 const mkt = (name) => market.prices[name.toLowerCase()] || null;
 // Icon <img>; hides itself if the image fails so a broken link never shows.
 const ico = (src, cls = 'ic') => (src ? `<img class="${cls}" src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">` : '');
@@ -163,10 +166,16 @@ function sellDiv(r) {
 
 function tradeUrl(r) {
   const league = Site.league || 'Standard';
-  const filters = { type_filters: { filters: { category: { option: r.trade.category }, rarity: { option: 'nonunique' } } } };
-  if (r.trade.tier) filters.map_filters = { filters: { map_tier: { min: r.trade.tier } } };
-  const query = { status: { option: 'online' }, filters, stats: [{ type: 'and', filters: [] }] };
-  if (r.trade.type) query.type = r.trade.type;
+  const t = r.trade;
+  const filters = { type_filters: { filters: { category: { option: t.category }, rarity: { option: 'nonunique' } } } };
+  if (t.tier) filters.map_filters = { filters: { map_tier: { min: t.tier } } };
+  if (t.corrupted) filters.misc_filters = { filters: { corrupted: { option: 'true' } } };
+  // A stat is an id, or [id, min].
+  const st = (x) => (Array.isArray(x) ? { id: 'explicit.stat_' + x[0], value: { min: x[1] } } : { id: 'explicit.stat_' + x });
+  const stats = [{ type: 'and', filters: (t.and || []).map(st) }];
+  if (t.any) stats.push({ type: 'count', value: { min: 1 }, filters: t.any.map(st) });
+  const query = { status: { option: 'online' }, filters, stats };
+  if (t.type) query.type = t.type;
   return `https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(league)}?q=${encodeURIComponent(JSON.stringify({ query, sort: { price: 'asc' } }))}`;
 }
 
@@ -188,7 +197,7 @@ function render() {
         ${ico(r.icon, 'art')}
         <div>
         <h3>${esc(r.name)} <span class="tag k-${r.kind}">${r.kind}</span>${r.guess ? '<span class="tag guess" title="No guide gave a price for this roll">price is a guess</span>' : r.hiGuess ? '<span class="tag guess" title="The guide gave only a lower bound; the top is a guess">top end is a guess</span>' : ''}${r.skip ? '<span class="tag">don\'t list</span>' : ''}</h3>
-        <ul class="mods">${r.mods.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>
+        <ul class="mods">${r.mods.map((m) => `<li><span>${esc(m)}</span> <button class="sm cp" data-copy="${esc(modSearch(m))}" title="Copy, then paste into Add Stat Filter on the trade site">Copy</button></li>`).join('')}</ul>
         <p class="why">${esc(r.why)}</p>
         ${r.note ? `<p class="fine">${esc(r.note)}</p>` : ''}
         </div>
@@ -222,7 +231,7 @@ function render() {
 
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-copy]'); if (!b) return;
-  navigator.clipboard?.writeText(b.dataset.copy).then(() => { b.textContent = 'Copied'; setTimeout(() => (b.textContent = 'Copy stash search'), 1200); });
+  navigator.clipboard?.writeText(b.dataset.copy).then(() => { const t = b.textContent; b.textContent = 'Copied'; setTimeout(() => (b.textContent = t), 1200); });
 });
 document.addEventListener('change', (e) => {
   const id = e.target.dataset?.mine; if (!id) return;
@@ -237,7 +246,7 @@ async function loadPrices() {
   $('#status').textContent = 'Loading prices…';
   try {
     const j = await Site.prices();
-    market = j;
+    market = { ...j, prices: j.prices || {} };
     const when = new Date(j.fetchedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const r = j.rates || {};
     $('#status').innerHTML = `Live prices for <b>${esc(j.league)}</b> from poe.ninja, fetched ${esc(when)}` +

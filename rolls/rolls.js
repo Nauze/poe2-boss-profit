@@ -42,60 +42,68 @@ export const UNIQUE_TABLET_ICONS = {
   'unforeseen consequences': U('PrecursorTabletAbyssUnique1'),
 };
 
+// Official trade site stat ids, read from its stat list on Dec 11 2026 (1.0). Used only to prefill the search link you open.
+const S = {
+  remnant: 3653794255, rareMon: 3793155082, monRarity: 4142653832, itemRarity: 2306002879, extraMod: 588512487,
+  omenChance: 4219853180, rerollExtra: 120737942, rerollTwice: 2500154144, extraBreach: 3049505189,
+  gold: 1276056105, exp: 57434274, rogue: 3550168289, waystoneQty: 2777224821,
+  overrun: 2741291867, moreAbysses: 3490187949, abyssRares: 243380454, abyssMonsters: 944630113,
+};
+
 export const ROLLS = [
   // ---------- Tablets ----------
   {
     id: 'exp-full', icon: T.exp, kind: 'tablet', name: 'Expedition tablet: Remnant + Rare Monsters + Rarity',
-    mods: ['Surpassing chance to have an additional Verisium Remnant', '#% increased number of Rare Monsters', '#% increased Monster Rarity (15%+)', '#% increased Rarity of Items found (8%+)'],
+    mods: ['Expeditions have +#% Surpassing chance to contain an additional Verisium Remnant', 'Map has #% increased number of Rare Monsters', 'Map has #% increased Monster Rarity (15%+)', '#% increased Rarity of Items found in Map (8%+)'],
     why: 'Top-end Expedition farmers pay most for this stack. Rare Monster count matters most after the Remnant mod.',
     sell: { lo: 200, hi: 300, u: 'div' }, src: ['timesaver'],
-    trade: { category: 'map.tablet', type: 'Expedition Tablet' }, stash: '"verisium remnant"',
+    trade: { category: 'map.tablet', type: 'Expedition Tablet' , and: [S.remnant, S.rareMon], any: [S.monRarity, S.itemRarity] }, stash: '"verisium remnant"',
   },
   {
     id: 'exp-remnant', icon: T.exp, kind: 'tablet', name: 'Expedition tablet: extra Verisium Remnant',
-    mods: ['Surpassing chance to have an additional Verisium Remnant', 'Map has 1–2 additional random Modifiers'],
+    mods: ['Expeditions have +#% Surpassing chance to contain an additional Verisium Remnant', 'Map has # additional random Modifier (1–2)'],
     why: 'The Remnant mod alone is what Expedition farmers search for. Also check Sentries, encased bosses and Logbook quantity.',
     sell: { lo: 150, hi: 200, u: 'div' }, src: ['timesaver', 'mmoso'],
-    trade: { category: 'map.tablet', type: 'Expedition Tablet' }, stash: '"verisium remnant"',
+    trade: { category: 'map.tablet', type: 'Expedition Tablet' , and: [S.remnant] }, stash: '"verisium remnant"',
   },
   {
     id: 'rit-omen', icon: T.rit, kind: 'tablet', name: 'Ritual tablet: rerolls + Omen chance',
-    mods: ['# additional Ritual reroll(s)', 'increased chance for Omens from Ritual'],
+    mods: ['Ritual Favours in Map have #% increased chance to be Omens', 'Ritual Altars in Map allow rerolling Favours an additional time', 'Can Reroll Favours at Ritual Altars in Map twice as many times'],
     why: 'Omens are the money in Ritual, so reroll plus Omen chance is the premium Ritual roll.',
     sell: { lo: 50, hi: 80, u: 'div' }, src: ['timesaver'], hiGuess: true,
-    trade: { category: 'map.tablet', type: 'Ritual Tablet' }, stash: '"reroll"',
+    trade: { category: 'map.tablet', type: 'Ritual Tablet' , and: [S.omenChance], any: [S.rerollExtra, S.rerollTwice] }, stash: '"rerolling|reroll favours"',
   },
   {
     id: 'rit-reroll', icon: T.rit, kind: 'tablet', name: 'Ritual tablet: 1–3 extra rerolls',
-    mods: ['# additional Ritual reroll(s) (1–3)'],
+    mods: ['Ritual Altars in Map allow rerolling Favours an additional time', 'Can Reroll Favours at Ritual Altars in Map twice as many times'],
     why: 'Extra rerolls let farmers fish for Omens and expensive rewards in every altar.',
     sell: { lo: 20, hi: 30, u: 'div' }, src: ['timesaver', 'iggm'],
-    trade: { category: 'map.tablet', type: 'Ritual Tablet' }, stash: '"reroll"',
+    trade: { category: 'map.tablet', type: 'Ritual Tablet' , any: [S.rerollExtra, S.rerollTwice] }, stash: '"rerolling|reroll favours"',
   },
   {
     id: 'breach-extra', icon: T.breach, kind: 'tablet', name: 'Breach tablet: extra Breach + Quantity',
-    mods: ['Your Maps which contain Breaches have #% chance to contain an additional Breach (8%+)', '#% increased Quantity of Items found in your Maps'],
+    mods: ['Map has #% chance to contain an additional Breach (8%+)', '#% increased Quantity of Items found in Map'],
     why: 'Breach farmers want more Breaches per map. No guide gave a price, so check trade.',
     sell: { lo: 1, hi: 10, u: 'div' }, guess: true, src: ['maxroll'],
-    trade: { category: 'map.tablet', type: 'Breach Tablet' }, stash: '"additional breach"',
+    trade: { category: 'map.tablet', type: 'Breach Tablet' , and: [S.extraBreach] }, stash: '"additional breach"',
   },
   {
     id: 'tab-utility', icon: T.generic, kind: 'tablet', name: 'Any tablet: Gold, 15%+ Experience or Rogue Exile',
-    mods: ['#% increased Gold found in your Maps', '#% increased Experience gain (15%+)', 'Your Maps contain an additional Rogue Exile'],
+    mods: ['#% increased Gold found in Map (Gold Piles)', '#% increased Experience gain in Map (15%+)', 'Area is inhabited by # additional Rogue Exile'],
     why: 'Levelling and gold-farming players buy these. Sells steadily rather than for a lot.',
     sell: { lo: 0.5, hi: 1.5, u: 'div' }, src: ['iggm'],
-    trade: { category: 'map.tablet' }, stash: '"gold found|experience|rogue exile"',
+    trade: { category: 'map.tablet' , any: [S.gold, [S.exp, 15], S.rogue] }, stash: '"gold found|experience|rogue exile"',
   },
   {
     id: 'tab-extra', icon: T.generic, kind: 'tablet', name: 'Any tablet with extra random map mods',
-    mods: ['Map has 1–2 additional random Modifiers'],
+    mods: ['Map has # additional random Modifier (1–2)'],
     why: 'This is the price floor for a tablet worth listing.',
     sell: { lo: 7, hi: 8, u: 'ex' }, src: ['timesaver'],
-    trade: { category: 'map.tablet' }, stash: '"additional random"',
+    trade: { category: 'map.tablet' , and: [S.extraMod] }, stash: '"additional random"',
   },
   {
     id: 'tab-base', icon: T.generic, kind: 'tablet', name: 'Plain tablet (Quantity + Effectiveness only)',
-    mods: ['30–40% increased Quantity of Waystones found in Map', 'Monsters have 10–15% increased Effectiveness'],
+    mods: ['#% increased Quantity of Waystones found in Map (30–40%)', 'Monsters have 10–15% increased Effectiveness'],
     why: 'Not worth listing. Socket it and run it.',
     sell: { lo: 1, hi: 5, u: 'ex' }, src: ['timesaver'], skip: true,
     trade: { category: 'map.tablet' }, stash: '',
@@ -104,22 +112,22 @@ export const ROLLS = [
   // ---------- Waystones ----------
   {
     id: 'ws-abyss', icon: W(16), kind: 'waystone', name: 'Abyss-desecrated waystone (B tier or better)',
-    mods: ['A revealed Abyss prefix of B tier or better (best: "overrun")', 'Tier 15–16, ideally corrupted to 16'],
+    mods: ['Area is overrun by the Abyssal (S tier)', 'Area contains # additional Abysses', '# additional Rare Monsters are spawned from Abysses', 'Tier 15–16, ideally corrupted to 16'],
     why: 'One of the few rolls with steady demand early on. A good overrun roll on a juicy map is the jackpot.',
     sell: { lo: 40, hi: 400, u: 'ex' }, src: ['mobaAbyss', 'poecur'],
     note: 'Guide: B tier sells for 40 ex minimum, list S tier at 100 ex and drop 20 ex a day, great rolls go for 2–4 div. The top of this range is set at 400 ex as a stand-in for 2–4 div.',
     cost: [['Orb of Alchemy', 1], ['Exalted Orb', 2], ['Omen of Sinistral Necromancy', 1], ['Preserved Vertebrae', 1]],
     costNote: 'Alch, 2 exalts to 6 mods, then the omen and one Preserved Vertebrae to desecrate a prefix. Reveal it at the Well of Souls.',
-    trade: { category: 'map.waystone', tier: 15 }, stash: '"abyss"',
+    trade: { category: 'map.waystone', tier: 15 , any: [S.overrun, S.moreAbysses, S.abyssRares, S.abyssMonsters] }, stash: '"abyss"',
   },
   {
     id: 'ws-rare', icon: W(16), kind: 'waystone', name: 'T16 rare-monster juice waystone',
-    mods: ['#% increased number of Rare Monsters', 'Rare Monsters have # additional Modifier(s)', '#% increased Rarity of Items found in this Area'],
+    mods: ['Map has #% increased number of Rare Monsters', 'Rare Monsters in Map have a #% Surpassing chance to have an additional Modifier', '#% increased Rarity of Items found in Map'],
     why: 'Rare monster count and rarity carry Breach, Ritual and Abyss farms, so these move fast at T16.',
     sell: { lo: 0.3, hi: 1, u: 'div' }, src: ['iggm', 'maxroll'], hiGuess: true,
     cost: [['Orb of Alchemy', 1], ['Exalted Orb', 2], ['Vaal Orb', 1]],
     costNote: 'One attempt: alch a T15, exalt to 6 mods, Vaal for the 1-in-4 tier-up to 16. Most attempts miss the mods you want, so real cost per hit is several times this.',
-    trade: { category: 'map.waystone', tier: 16 }, stash: '"rare monsters"',
+    trade: { category: 'map.waystone', tier: 16 , and: [S.rareMon] }, stash: '"rare monsters"',
   },
   {
     id: 'ws-delirium', icon: W(15), kind: 'waystone', name: 'Waystone with Distilled Paranoia anoint',
@@ -128,14 +136,14 @@ export const ROLLS = [
     sell: { lo: 0.5, hi: 2, u: 'div' }, guess: true, src: ['maxroll'],
     cost: [['Orb of Alchemy', 1], ['Exalted Orb', 2], ['Distilled Paranoia', 1]],
     costNote: 'Anoint before you corrupt; corruption locks the waystone.',
-    trade: { category: 'map.waystone', tier: 15 }, stash: '"rare monsters"',
+    trade: { category: 'map.waystone', tier: 15 , and: [S.rareMon] }, stash: '"rare monsters"',
   },
   {
     id: 'ws-citadel', icon: W(15), kind: 'waystone', name: 'Citadel waystone (600%+ Waystone drop chance)',
-    mods: ['#% increased Waystones found (stacked to 600%+ with tablets and tree)'],
+    mods: ['#% increased Quantity of Waystones found in Map (stack to 600%+ with tablets and Atlas tree)'],
     why: 'Waystone drop chance sets how many Crisis Fragments the Citadel boss drops: about 300–400% gives 2, 600–700% gives 3, about 1200% gives 4.',
     sell: null, src: ['maxroll'], fragments: 3,
-    trade: { category: 'map.waystone', tier: 15 }, stash: '"waystones found"',
+    trade: { category: 'map.waystone', tier: 15 , and: [S.waystoneQty] }, stash: '"waystones found"',
   },
   {
     id: 'ws-8mod', icon: W(16), kind: 'waystone', name: 'Corrupted 8-mod T16 waystone',
@@ -144,7 +152,7 @@ export const ROLLS = [
     sell: { lo: 0.5, hi: 2, u: 'div' }, guess: true, src: ['maxroll', 'poecur'],
     cost: [['Orb of Alchemy', 1], ['Exalted Orb', 2], ['Vaal Orb', 1]],
     costNote: 'Cost per attempt. Only about 1 in 4 Vaals gives the extra-mod outcome.',
-    trade: { category: 'map.waystone', tier: 16 }, stash: '',
+    trade: { category: 'map.waystone', tier: 16 , corrupted: true }, stash: '',
   },
   {
     id: 'ws-plain', icon: W(15), kind: 'waystone', name: 'Plain T15 rare waystone',
