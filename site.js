@@ -17,6 +17,9 @@
     { href: '/mechanics/', label: 'League mechanics',
       desc: 'Breach, Delirium, Ritual, Expedition and Abyss ranked by what their rewards are worth per map, with a log to check it against your own maps.',
       emblem: '<rect x="6" y="26" width="8" height="16" rx="2" fill="var(--magic)"/><rect x="20" y="16" width="8" height="26" rx="2" fill="var(--rare)"/><rect x="34" y="6" width="8" height="36" rx="2" fill="var(--gold)"/>' },
+    { href: '/lineage/', label: 'Lineage gems',
+      desc: 'Every lineage support gem ranked by price, with the boss or map that drops it and what raises your odds.',
+      emblem: '<path d="M24 4 40 16 34 42H14L8 16Z" fill="var(--magic)"/><path d="M24 12 32 18 29 34H19L16 18Z" fill="var(--rare)"/>' },
   ];
   const SKINS = [['lilac', 'Lilac night'], ['dusk', 'Dusk'], ['amethyst', 'Amethyst'], ['lavender', 'Lavender (light)']];
   const get = (k, d) => { try { const v = localStorage.getItem('site:' + k); return v == null ? d : v; } catch { return d; } };
