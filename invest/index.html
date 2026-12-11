@@ -240,7 +240,7 @@ function curCell(r) {
 function table(all) {
   head();
   $('#rows').innerHTML = all.slice(0, shown).map((r) => `<tr aria-selected="${r.it.name === sel}" data-n="${esc(r.it.name)}">
-      <td><div class="it">${img(r.it)}<div><button data-n="${esc(r.it.name)}" title="Show its price curves">${esc(r.it.name)}</button><div class="cat">${esc(NAMES[r.it.cat] || r.it.cat)} · ~${Math.round(r.vol)} div/day traded early</div></div></div></td>
+      <td><div class="it">${img(r.it)}<div><button data-n="${esc(r.it.name)}" data-item="${esc(r.it.name)}">${esc(r.it.name)}</button><div class="cat">${esc(NAMES[r.it.cat] || r.it.cat)} · ~${Math.round(r.vol)} div/day traded early</div></div></div></td>
       ${gainCell(r.gA)}${gainCell(r.gB)}
       <td class="n ${signCls(r.both)}">${r.both == null ? '–' : `<b>${pct(r.both)}</b>`}${r.gA && r.gB ? '' : '<div class="cat">one league</div>'}</td>
       <td class="hide-s">${spark(r)}</td>
@@ -251,7 +251,7 @@ function table(all) {
 }
 function picks(all) {
   const top = all.filter((r) => r.gA && r.gB).slice(0, 4);
-  $('#picks').innerHTML = top.map((r) => `<button class="pick" data-n="${esc(r.it.name)}" aria-pressed="${r.it.name === sel}">${img(r.it)}<b>${esc(r.it.name)}</b><span class="roi">${pct($('#rank').value === 'worst' ? r.worst : r.both)} <small>${$('#rank').value === 'worst' ? 'at worst' : 'avg'} · ${pct(r.gA.ratio)} / ${pct(r.gB.ratio)}</small></span></button>`).join('');
+  $('#picks').innerHTML = top.map((r) => `<button class="pick" data-n="${esc(r.it.name)}" aria-pressed="${r.it.name === sel}">${img(r.it)}<b data-item="${esc(r.it.name)}">${esc(r.it.name)}</b><span class="roi">${pct($('#rank').value === 'worst' ? r.worst : r.both)} <small>${$('#rank').value === 'worst' ? 'at worst' : 'avg'} · ${pct(r.gA.ratio)} / ${pct(r.gB.ratio)}</small></span></button>`).join('');
 }
 
 // ---- tooltip ----
@@ -316,7 +316,7 @@ function line() {
   const box = $('#line'), it = sel && byName.get(sel.toLowerCase());
   const { b, sell } = settings();
   if (!it) { $('#ln-h').textContent = 'Pick an item'; $('#ln-hint').textContent = 'Click a dot, a top pick or an item name.'; box.innerHTML = '<div class="empty">No item picked yet.</div>'; $('#mini').innerHTML = ''; lineState = null; return; }
-  $('#ln-h').innerHTML = `${img(it)}<span>${esc(it.name)}</span>`;
+  $('#ln-h').innerHTML = `${img(it)}<span data-item="${esc(it.name)}">${esc(it.name)}</span>`;
   const keys = ['A', 'B', 'C'].filter((k) => it[k]);
   const sellDay = sell === 'peak' ? null : sell;
   const longest = Math.max(...keys.map((k) => it[k].s.length));

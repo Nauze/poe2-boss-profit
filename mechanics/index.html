@@ -189,7 +189,7 @@ const WIKI_ICON = (n) => 'https://www.poe2wiki.net/wiki/Special:FilePath/' + enc
 const mono = (n) => n.replace(/^(The|Omen of( the)?|Refined|Ancient|Liquid|Preserved|Gnawed) /g, '').replace(/^(The|the) /, '')[0] || '?';
 function ic(n) {
   const src = mkt(n)?.img || Site.iconUrl?.(n) || WIKI_ICON(n);
-  return `<img class="ic" src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-n="${esc(n)}" title="${esc(n)}">`;
+  return `<img class="ic" src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-n="${esc(n)}" data-item="${esc(n)}">`;
 }
 // A basket shows the icon of its most valuable item.
 const iconFor = (r) => ic(r.name || [...r.items].sort((a, b) => (mkt(b)?.div ?? -1) - (mkt(a)?.div ?? -1))[0]);

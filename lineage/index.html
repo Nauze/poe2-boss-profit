@@ -150,7 +150,7 @@ function icons(g, p) {
 }
 function icon(g, p) {
   const [first, ...rest] = icons(g, p);
-  return `<img src="${esc(first)}" data-next="${esc(rest.join(' '))}" alt="" width="28" height="28" loading="lazy">`;
+  return `<img data-item="${esc(g.name)}" src="${esc(first)}" data-next="${esc(rest.join(' '))}" alt="" width="28" height="28" loading="lazy">`;
 }
 document.addEventListener('error', (e) => {
   const img = e.target;
@@ -192,7 +192,7 @@ function render() {
   const top = Math.max(...list.map((x) => x.p?.div || 0), 0) || 1;
   $('#rows').innerHTML = list.map(({ g, p }, i) => `<tr>
     <td class="rk">${p ? i + 1 : ''}</td>
-    <td><span class="gem">${icon(g, p)}<span>${esc(g.name)}${g.isNew ? ' <span class="new" title="Added in patch 1.0.0">New in 1.0</span>' : ''}</span></span></td>
+    <td><span class="gem">${icon(g, p)}<span data-item="${esc(g.name)}">${esc(g.name)}${g.isNew ? ' <span class="new" title="Added in patch 1.0.0">New in 1.0</span>' : ''}</span></span></td>
     <td>${chips(g)}</td>
     <td class="n val">${p ? `<b>${fmt(p.div)}</b><i style="width:${Math.max(4, (p.div / top) * 80).toFixed(0)}%"></i>` : '<span class="mute">no price</span>'}</td>
     <td class="n hide-s">${p?.change == null ? '<span class="mute">–</span>' : `<span class="${p.change >= 0 ? 'up' : 'down'}">${p.change > 0 ? '+' : ''}${p.change.toFixed(0)}%</span>`}</td>
@@ -213,7 +213,7 @@ function renderSources() {
   $('#sources').innerHTML = rows.map((r) => `<li><button data-src="${esc(r.s)}" aria-pressed="${r.s === pick}">
     ${esc(r.s === 'Global' ? 'Any map (global pool)' : r.s)}<b>${r.best == null ? '–' : fmt(r.best)}</b>
     <span>${r.n} gem${r.n > 1 ? 's' : ''}${r.bestGem ? ` · best: ${esc(r.bestGem)}` : ''}</span>
-    <span class="mini">${r.gems.slice(0, 12).map((g) => icon(g, priceOf(g)).replace('<img ', `<img title="${esc(g.name)}" `)).join('')}</span></button></li>`).join('');
+    <span class="mini">${r.gems.slice(0, 12).map((g) => icon(g, priceOf(g))).join('')}</span></button></li>`).join('');
 }
 
 document.addEventListener('click', (e) => {

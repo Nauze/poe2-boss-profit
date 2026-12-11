@@ -37,3 +37,35 @@ body{overflow-wrap:break-word}
 :where(img,svg,video,canvas,input,select,textarea,button){max-width:100%}
 html .tag{white-space:normal;max-width:100%}
 :where(button){overflow-wrap:anywhere}
+
+/* In-game style item tooltips (tooltip.js). Colours follow the game's, not the site theme. */
+[data-item]{cursor:help}
+.pt-layer{position:fixed;inset:0;pointer-events:none;z-index:100}
+.pt-layer .pt{position:fixed;pointer-events:auto;width:max-content;max-width:min(380px,calc(100vw - 8px));max-height:calc(100vh - 8px);overflow:auto;background:rgba(10,9,8,.97);border:1px solid #6b5a3c;border-radius:2px;box-shadow:0 8px 30px rgba(0,0,0,.6);color:#c8c8c8;font:14px/1.35 "Fontin SmallCaps",Georgia,"Times New Roman",serif;text-align:center}
+.pt-main{display:contents}
+.pt-head{padding:6px 18px;border-bottom:1px solid currentColor;background:linear-gradient(#2a1d10,#140e08)}
+.pt-name{font-size:17px;letter-spacing:.02em}
+.pt-base{font-size:16px}
+.pt.unique{border-color:#af6025}.pt.unique .pt-head{color:#af6025}
+.pt.currency{border-color:#aa9e82}.pt.currency .pt-head{color:#aa9e82;background:linear-gradient(#262219,#12100c)}
+.pt.gem{border-color:#1ba29b}.pt.gem .pt-head{color:#1ba29b;background:linear-gradient(#0f2624,#081312)}
+.pt.plain .pt-head{color:#c8c8c8;background:linear-gradient(#222,#111)}
+.pt-body{padding:6px 12px 8px}
+.pt-sep{height:1px;margin:6px auto;width:80%;background:linear-gradient(90deg,transparent,#6b5a3c,transparent)}
+.pt-class,.pt-prop,.pt-req,.pt-dir,.pt-optnote{color:#7f7f7f}
+.pt-prop b,.pt-req b{color:#fff;font-weight:400}
+.pt-mod,.pt-desc,.pt-aug{color:#8888ff}
+.pt-mod.opt{opacity:.8}
+.pt-optnote{font-size:12px;margin-top:4px}
+.pt-aug{margin:3px 0}.pt-aug span{color:#7f7f7f}.pt-bond{color:#7f7f7f;font-size:13px}
+.pt-flavour{color:#af6025;font-style:italic}
+.pt-price{margin-top:6px;color:#dcc2ff;font:12px system-ui,sans-serif}
+.pt-src,.pt-hint{margin-top:6px;color:#7f7f7f;font:11px/1.3 system-ui,sans-serif}
+.pt-hint kbd{border:1px solid #555;border-radius:3px;padding:0 4px;font:inherit;color:#c8c8c8}
+.pt .kw{text-decoration:underline dotted;text-underline-offset:2px;cursor:help}
+.pt-kwbox{text-align:left;max-width:min(340px,calc(100vw - 8px));border-color:#555;padding:8px 12px}
+.pt-kwtitle{color:#aa9e82;font-size:13px;margin-bottom:4px;text-align:center}
+.pt-kw+.pt-kw{margin-top:8px;padding-top:8px;border-top:1px solid #333}
+.pt-kwterm{color:#e0cfa0}
+.pt-kwdef{color:#b8b8b8;font-size:13px}
+.pt-close{position:sticky;top:0;float:right;min-height:0;padding:0 8px;background:none;border:0;color:#c8c8c8;font-size:20px;line-height:1.2;cursor:pointer}
