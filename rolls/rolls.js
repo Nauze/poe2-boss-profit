@@ -8,6 +8,7 @@
 // stash: text to paste in the stash search box to highlight these rolls.
 
 const SRC = {
+  patch10: { label: 'PoE2 1.0 patch notes summary (Waypost)', url: 'https://waypost.gg/poe-2/patch-notes/1-0' },
   timesaver: { label: 'timesaver.gg tablet prices (0.5.5, Oct 2026)', url: 'https://timesaver.gg/blog/poe2-tablet-prices-which-mods-worth-divines-0-5-5' },
   mobaAbyss: { label: 'Mobalytics abyss waystone guide (Dec 9 2026)', url: 'https://mobalytics.gg/poe-2/profile/ignatius/guides/waystone-crafting-w-abyss-mod-tierlist' },
   iggm: { label: 'IGGM waystone and tablet guide', url: 'https://www.iggm.com/news/poe-2-patch-0-4-0-how-to-roll-filter-profit-waystones-tablets' },
@@ -48,35 +49,35 @@ export const ROLLS = [
     mods: ['Surpassing chance to have an additional Verisium Remnant', '#% increased number of Rare Monsters', '#% increased Monster Rarity (15%+)', '#% increased Rarity of Items found (8%+)'],
     why: 'Top-end Expedition farmers pay most for this stack. Rare Monster count matters most after the Remnant mod.',
     sell: { lo: 200, hi: 300, u: 'div' }, src: ['timesaver'],
-    trade: { category: 'map.tablet', name: 'Expedition' }, stash: '"verisium remnant"',
+    trade: { category: 'map.tablet', type: 'Expedition Tablet' }, stash: '"verisium remnant"',
   },
   {
     id: 'exp-remnant', icon: T.exp, kind: 'tablet', name: 'Expedition tablet: extra Verisium Remnant',
     mods: ['Surpassing chance to have an additional Verisium Remnant', 'Map has 1–2 additional random Modifiers'],
     why: 'The Remnant mod alone is what Expedition farmers search for. Also check Sentries, encased bosses and Logbook quantity.',
     sell: { lo: 150, hi: 200, u: 'div' }, src: ['timesaver', 'mmoso'],
-    trade: { category: 'map.tablet', name: 'Expedition' }, stash: '"verisium remnant"',
+    trade: { category: 'map.tablet', type: 'Expedition Tablet' }, stash: '"verisium remnant"',
   },
   {
     id: 'rit-omen', icon: T.rit, kind: 'tablet', name: 'Ritual tablet: rerolls + Omen chance',
     mods: ['# additional Ritual reroll(s)', 'increased chance for Omens from Ritual'],
     why: 'Omens are the money in Ritual, so reroll plus Omen chance is the premium Ritual roll.',
     sell: { lo: 50, hi: 80, u: 'div' }, src: ['timesaver'], hiGuess: true,
-    trade: { category: 'map.tablet', name: 'Ritual' }, stash: '"reroll"',
+    trade: { category: 'map.tablet', type: 'Ritual Tablet' }, stash: '"reroll"',
   },
   {
     id: 'rit-reroll', icon: T.rit, kind: 'tablet', name: 'Ritual tablet: 1–3 extra rerolls',
     mods: ['# additional Ritual reroll(s) (1–3)'],
     why: 'Extra rerolls let farmers fish for Omens and expensive rewards in every altar.',
     sell: { lo: 20, hi: 30, u: 'div' }, src: ['timesaver', 'iggm'],
-    trade: { category: 'map.tablet', name: 'Ritual' }, stash: '"reroll"',
+    trade: { category: 'map.tablet', type: 'Ritual Tablet' }, stash: '"reroll"',
   },
   {
     id: 'breach-extra', icon: T.breach, kind: 'tablet', name: 'Breach tablet: extra Breach + Quantity',
     mods: ['Your Maps which contain Breaches have #% chance to contain an additional Breach (8%+)', '#% increased Quantity of Items found in your Maps'],
     why: 'Breach farmers want more Breaches per map. No guide gave a price, so check trade.',
     sell: { lo: 1, hi: 10, u: 'div' }, guess: true, src: ['maxroll'],
-    trade: { category: 'map.tablet', name: 'Breach' }, stash: '"additional breach"',
+    trade: { category: 'map.tablet', type: 'Breach Tablet' }, stash: '"additional breach"',
   },
   {
     id: 'tab-utility', icon: T.generic, kind: 'tablet', name: 'Any tablet: Gold, 15%+ Experience or Rogue Exile',
@@ -148,7 +149,7 @@ export const ROLLS = [
   {
     id: 'ws-plain', icon: W(15), kind: 'waystone', name: 'Plain T15 rare waystone',
     mods: ['4–6 mods with no rare-monster, rarity or abyss mod'],
-    why: 'Sells only in bulk. Run it yourself or sell 10 at a time.',
+    why: 'Sells only in bulk. Run it yourself or sell 10 at a time. New in 1.0: Conquerors of Wraeclast commanders use up Waystones to clear maps, so bulk Waystones may sell better this league (our guess).',
     sell: { lo: 1, hi: 10, u: 'ex' }, guess: true, src: [], skip: true,
     trade: { category: 'map.waystone', tier: 15 }, stash: '',
   },
@@ -156,4 +157,4 @@ export const ROLLS = [
 
 export const SOURCES = SRC;
 
-export const DATA_NOTE = 'Sell ranges come from community guides written for patches 0.4 to 0.5.5 (to Dec 2026). PoE2 1.0 launched Dec 11 2026 and may have changed mods and demand, so check the trade link before you buy or craft. Rows tagged "guess" had no price in any guide.';
+export const DATA_NOTE = 'Checked against the 1.0 patch notes on Dec 11 2026: they list no changes to Waystone or Precursor Tablet modifiers, Vaal corruption, Expedition, Ritual or Breach rewards, so the rolls below still apply. What 1.0 does change: commanders in the Conquerors of Wraeclast league use up Waystones and tablets (more demand), the Atlas tree was rebuilt (75 points), and league pinnacle bosses give 3 Atlas points instead of 6. Sell ranges are still from 0.5.5-era guides until 1.0 prices settle; they refresh twice a day this week. Rows tagged "guess" had no price in any guide.';

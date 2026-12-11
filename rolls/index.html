@@ -166,7 +166,7 @@ function tradeUrl(r) {
   const filters = { type_filters: { filters: { category: { option: r.trade.category } } } };
   if (r.trade.tier) filters.map_filters = { filters: { map_tier: { min: r.trade.tier } } };
   const query = { status: { option: 'online' }, filters, stats: [{ type: 'and', filters: [] }] };
-  if (r.trade.name) query.term = r.trade.name;
+  if (r.trade.type) query.type = r.trade.type;
   return `https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(league)}?q=${encodeURIComponent(JSON.stringify({ query, sort: { price: 'asc' } }))}`;
 }
 
