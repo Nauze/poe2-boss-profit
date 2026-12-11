@@ -425,13 +425,20 @@ const gen = {};                       // league -> load generation; a newer load
 async function loadLeagues(leagues) {
   const my = {}; for (const l of leagues) { my[l] = gen[l] = (gen[l] || 0) + 1; parts[l] = []; }
   const fresh = (l) => gen[l] === my[l] && (l !== cur ? PAST.includes(l) : true);
-  const jobs = TYPES.flatMap((t) => leagues.map((l) => [l, t]));
+  const jobs = TYPES.flatMap((t) => leagues.map((l) => [l, t, 0]));
   loading.total += jobs.length;
   const run = async (list) => {
-    for (const [l, t] of list) {
+    for (let i = 0; i < list.length; i++) {
+      const [l, t, part] = list[i];
       if (!fresh(l)) { loading.done++; continue; }
-      try { const r = await fetch(`/api/history?league=${encodeURIComponent(l)}&type=${t}`); const j = await r.json(); if (!r.ok) throw new Error(j.error); if (fresh(l)) parts[l].push(j); }
-      catch { if (fresh(l)) loading.failed.push([l, t]); }
+      try {
+        const r = await fetch(`/api/history?league=${encodeURIComponent(l)}&type=${t}&part=${part}`); const j = await r.json(); if (!r.ok) throw new Error(j.error);
+        if (fresh(l)) {
+          parts[l].push(j);
+          // A big category comes in slices: queue the rest right after its first one.
+          if (part === 0 && j.parts > 1) { const more = Array.from({ length: j.parts - 1 }, (_, k) => [l, t, k + 1]); list.splice(i + 1, 0, ...more); loading.total += more.length; }
+        }
+      } catch { if (fresh(l)) loading.failed.push([l, t, part]); }
       loading.done++; rebuild(); chips(); later();
     }
   };
