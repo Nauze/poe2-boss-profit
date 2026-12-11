@@ -94,8 +94,25 @@ window.LINEAGE_ART = {
   "Silas' Hunger": "SevirasHunger",
   "Lundara's Gale": "LundarasGale",
   "Bhatair's Vengeance": "ShatteredFang",
-  "Zarokh's Revolt": "ZarokhsRevolt",
-  "Dreamer's Knell": "LineageDreamer"
+  "Zarokh's Revolt": "ZarokhsRevolt"
+
+};
+// The 12 lineage supports added in 1.0.0 (patch notes, "Added the following new Lineage Support Gems").
+// Value = the name in the early translated patch notes when it differs, so search finds either.
+// 1.0.0 removed no lineage supports. Dreamer's Knell is in the game files but not in the patch notes, so it is left out.
+window.LINEAGE_NEW = {
+  "Darktongue's Reproach": "Blacktongue's Edict",
+  "Greatwolf's Bane": null,
+  "Hyrri's Draw": "Hyrri's Guidance",
+  "Innocence's Ambition": null,
+  "Lundara's Gale": "Lanla's Hurricane",
+  "Meginord's Pride": "Meginord's Arrogance",
+  "Ngamahu's Fire": "Ngamahu's Flame",
+  "Sevira's Devotion": null,
+  "Sevira's Malice": null,
+  "Silas' Hunger": "Silas's Hunger",
+  "Solerai's Spite": "Sori's Wrath",
+  "Viridi's Lead": "Verdant Guidance"
 };
 window.LINEAGE = [
   ["Oisín's Oath", ['Global']],
@@ -188,8 +205,8 @@ window.LINEAGE = [
   ["Lundara's Gale", []],
   ["Bhatair's Vengeance", ['Global']],
   ["Zarokh's Revolt", ['Zarokh, the Temporal']],
-  ["Dreamer's Knell", []],
-].map(([name, from, hint]) => ({ name, from, hint: hint || null, art: window.LINEAGE_ART[name] || null }));
+].map(([name, from, hint]) => ({ name, from, hint: hint || null, art: window.LINEAGE_ART[name] || null,
+  isNew: name in window.LINEAGE_NEW, aka: window.LINEAGE_NEW[name] || null }));
 
 // Ways to raise your odds, as poe2db states them.
 window.LINEAGE_TIPS = [

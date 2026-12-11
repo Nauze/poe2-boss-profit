@@ -43,6 +43,7 @@ td{padding:8px;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transpa
 .val i{position:absolute;right:8px;bottom:3px;height:3px;background:var(--gold);opacity:.55;border-radius:2px}
 .chips{display:flex;flex-wrap:wrap;gap:4px}
 .chip{font-size:13px;padding:1px 8px;border:1px solid var(--line);border-radius:99px;background:var(--panel2);color:var(--ink);min-height:0;cursor:pointer}
+.new{display:inline-block;font-size:11px;font-weight:600;padding:0 6px;border-radius:99px;background:var(--gold);color:var(--bg);vertical-align:2px;white-space:nowrap}
 .chip.global{color:var(--good)}.chip.abyss{color:var(--magic)}
 .chip:hover{border-color:var(--gold)}
 .unk{font-size:13px;color:var(--uniq)}.unk small{display:block;color:var(--mute)}
@@ -71,6 +72,7 @@ aside{display:grid;gap:20px;align-content:start}
       <option value="boss">A specific boss</option>
       <option value="abyss">Abyss troves</option>
       <option value="unknown">Source not known yet</option>
+      <option value="new">New in 1.0</option>
     </select></label>
     <div><div style="font-size:13px;color:var(--mute)">Price in</div>
       <div class="seg" role="group" aria-label="Price unit">
@@ -179,8 +181,8 @@ function visible() {
   const q = $('#q').value.trim().toLowerCase();
   const k = $('#kind').value;
   return GEMS.filter((g) =>
-    (!q || g.name.toLowerCase().includes(q) || g.from.some((s) => s.toLowerCase().includes(q)) || (g.hint || '').toLowerCase().includes(q)) &&
-    (!k || kinds(g).has(k)) &&
+    (!q || g.name.toLowerCase().includes(q) || g.from.some((s) => s.toLowerCase().includes(q)) || (g.aka || '').toLowerCase().includes(q) || (g.hint || '').toLowerCase().includes(q)) &&
+    (!k || (k === 'new' ? g.isNew : kinds(g).has(k))) &&
     (!pick || g.from.includes(pick)));
 }
 
@@ -190,7 +192,7 @@ function render() {
   const top = Math.max(...list.map((x) => x.p?.div || 0), 0) || 1;
   $('#rows').innerHTML = list.map(({ g, p }, i) => `<tr>
     <td class="rk">${p ? i + 1 : ''}</td>
-    <td><span class="gem">${icon(g, p)}${esc(g.name)}</span></td>
+    <td><span class="gem">${icon(g, p)}<span>${esc(g.name)}${g.isNew ? ' <span class="new" title="Added in patch 1.0.0">New in 1.0</span>' : ''}</span></span></td>
     <td>${chips(g)}</td>
     <td class="n val">${p ? `<b>${fmt(p.div)}</b><i style="width:${Math.max(4, (p.div / top) * 80).toFixed(0)}%"></i>` : '<span class="mute">no price</span>'}</td>
     <td class="n hide-s">${p?.change == null ? '<span class="mute">–</span>' : `<span class="${p.change >= 0 ? 'up' : 'down'}">${p.change > 0 ? '+' : ''}${p.change.toFixed(0)}%</span>`}</td>
@@ -244,7 +246,8 @@ async function loadPrices() {
 
 $('#tips').innerHTML = window.LINEAGE_TIPS.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('');
 $('#datanote').innerHTML = `Drop sources from <a href="https://poe2db.tw/us/Lineage_Supports" style="color:var(--rare)">poe2db</a>, checked ${esc(window.LINEAGE_CHECKED)}. ` +
-  `${GEMS.filter((g) => !g.from.length).length} gems, mostly new in 1.0, have no published source yet; lines marked "Guess" are ours, not confirmed. The community has not published drop rates, so this ranks by price, not by profit per hour.`;
+  `${GEMS.filter((g) => !g.from.length).length} gems, mostly new in 1.0, have no published source yet; lines marked "Guess" are ours, not confirmed. ` +
+  `Matches the 1.0.0 full release: ${GEMS.filter((g) => g.isNew).length} gems marked "New in 1.0" were added in that patch, and it removed none. The community has not published drop rates, so this ranks by price, not by profit per hour.`;
 Site.onLeague(loadPrices);
 $('#refresh').onclick = () => Site.refresh();
 setUnit(unit);
