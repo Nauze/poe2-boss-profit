@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Map & tablet rolls · PoE2 Profit Tools</title>
+<meta name="claude:search" content="A Path of Exile 2 guide to waystone and precursor tablet rolls that sell well: which mods buyers pay for, guide price ranges, live craft cost from poe.ninja, live unique tablet prices, and prefilled trade site searches.">
+<link rel="stylesheet" href="/site.css">
+<script src="/site.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a seller's cheat sheet; short, every number sourced or marked a guess.
+   IDEA: a sorting tray: rolls ranked by what they sell for, each with the exact mod text to look for.
+   PICTURE: the ranked list with a price bar per roll.
+   COLOUR and TYPE: shared theme tokens; rare yellow for mod text, gold for money. Cinzel titles, Inter body.
+   LAYOUT: controls strip, ranked roll cards, live unique tablets, sources. One column, max 1100px. */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,42px);color:var(--gold)}h2{font-size:clamp(21px,2.4vw,28px);color:var(--gold)}h3{font-size:18px}
+a{color:var(--magic)}
+.band{padding:clamp(18px,3vw,34px) max(4vw,16px);max-width:1100px;margin:0 auto}
+.sub{color:var(--mute);margin:8px 0 0;max-width:72ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;margin-top:18px}
+.lbl{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+button{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.on{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+button.sm{min-height:34px;padding:4px 10px;font-size:13px;font-weight:500}
+:focus-visible{outline:2px solid var(--rare);outline-offset:2px}
+.seg{display:flex}.seg button{border-radius:0}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}
+.status{font-size:13px;color:var(--mute);margin-top:12px}.status b{color:var(--ink)}.warn{color:var(--bad)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border:1px solid var(--line);border-radius:99px;color:var(--mute);white-space:nowrap;vertical-align:middle}
+.tag.guess{border-color:var(--bad);color:var(--bad)}.tag.k-tablet{color:var(--magic)}.tag.k-waystone{color:var(--rare)}
+.list{display:grid;gap:12px;margin-top:18px}
+.roll{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,240px);gap:12px 24px}
+.roll.skip{opacity:.7}
+@media(max-width:760px){.roll{grid-template-columns:minmax(0,1fr)}}
+.roll h3{color:var(--ink);font-family:Inter,system-ui,sans-serif;font-weight:600;font-size:17px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.mods{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+.mods li{color:var(--rare);font-size:15px;padding-left:14px;position:relative}
+.cp{min-height:28px;padding:1px 8px;font-size:12px;margin-left:4px;vertical-align:baseline}
+.mods li::before{content:"";position:absolute;left:2px;top:.6em;width:5px;height:5px;background:var(--rare);transform:rotate(45deg)}
+.why{color:var(--mute);font-size:14px;margin:10px 0 0}
+.money{display:grid;gap:6px;align-content:start}
+.price{font:600 22px Inter,system-ui,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums}
+.pbar{height:8px;background:var(--well);border-radius:4px;position:relative;overflow:hidden}
+.pbar i{position:absolute;top:0;bottom:0;background:var(--gold);border-radius:4px;opacity:.85}
+.kv{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:2px 12px;font-size:14px;font-variant-numeric:tabular-nums}
+.kv span{color:var(--mute)}.pos{color:var(--good)}.neg{color:var(--bad)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;grid-column:1/-1;align-items:center}
+.acts a.btn{display:inline-flex;align-items:center;min-height:34px;padding:4px 12px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13px;font-weight:600}
+.acts code{font-size:13px;background:var(--well);padding:4px 8px;border-radius:4px;color:var(--ink)}
+.fine{font-size:13px;color:var(--mute);margin:8px 0 0}
+details{grid-column:1/-1}summary{cursor:pointer;font-size:13px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:12px}
+th{font-size:13px;font-weight:500;color:var(--mute);text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line)}.n{text-align:right;white-space:nowrap}
+td img.uimg{width:28px;height:28px;object-fit:contain;vertical-align:middle;margin-right:8px}
+.uname{color:var(--uniq);font-weight:600}
+.src li{margin:4px 0;font-size:14px}
+.mine{display:grid;gap:4px;font-size:13px;color:var(--mute);margin-top:4px}
+.mine .row{display:flex;gap:6px;align-items:center}
+.mine input{font:inherit;font-size:16px;width:100%;max-width:9em;min-height:40px;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--well);color:var(--ink);text-align:right}
+.head{display:flex;gap:14px;align-items:flex-start}
+.art{flex:none;width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 4px 8px rgb(0 0 0/.4))}
+.ic{width:20px;height:20px;object-fit:contain;vertical-align:middle;margin-right:4px}
+.coins{display:block}.coins .ic{width:18px;height:18px;margin:2px 2px 0 0}
+/* Text must always stay inside its box: long words and search strings wrap, money shrinks on small screens. */
+.roll,.roll *{overflow-wrap:anywhere}
+.acts code{white-space:normal;word-break:break-all}
+.price{font-size:clamp(17px,4.6vw,22px)}
+@media(max-width:600px){.head{display:block}.art{float:left;width:44px;height:44px;margin:0 10px 4px 0}.roll{padding:14px}.mods li{font-size:14px}.roll h3{font-size:16px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Map and tablet rolls that sell</h1>
+  <p class="sub">Which waystone and precursor tablet mods buyers pay for, roughly how much, and what a craft attempt costs at today's poe.ninja prices. Rare waystones and tablets have no live price feed, so sell ranges come from guides and each one opens a prefilled trade search to check.</p>
+  <div class="bar">
+    <div><span class="lbl">Show</span><div class="seg" id="kind">
+      <button data-k="all" class="on">All</button><button data-k="tablet">Tablets</button><button data-k="waystone">Waystones</button></div></div>
+    <button id="refresh" title="Reload poe.ninja prices">Refresh prices</button>
+  </div>
+  <p class="status" id="status">Loading prices…</p>
+</header>
+
+<section class="band" aria-labelledby="r-h" style="padding-top:0">
+  <h2 id="r-h">Rolls ranked by sell price</h2>
+  <p class="fine" id="datanote"></p>
+  <div class="list" id="list"></div>
+</section>
+
+<section class="band" aria-labelledby="u-h">
+  <h2 id="u-h">Unique tablets, live</h2>
+  <p class="fine">From poe.ninja, highest first. These have real prices, unlike the rare rolls above.</p>
+  <div id="uniques"></div>
+</section>
+
+<section class="band" aria-labelledby="s-h">
+  <h2 id="s-h">How to use this</h2>
+  <ol class="src">
+    <li>Paste a roll's stash search into your stash to highlight matching waystones or tablets.</li>
+    <li>Open its trade search. It fills the item type, the key mods, tier and the league picked in the top bar (switch it there if it shows Standard). To add another mod, press its Copy button, click <i>Add Stat Filter</i> and paste. Then look at the 5 to 10 cheapest listings.</li>
+    <li>Type the price you saw into the card's "I saw it on trade for" box. Your price replaces the guide range and re-ranks the list. It is saved in this browser; clear the box to go back to the guide.</li>
+    <li>Price yours a little under the cheapest similar listing to sell fast. Tablets worth under about 5 ex are not worth listing.</li>
+  </ol>
+  <h3 style="margin-top:18px">Sources</h3>
+  <ul class="src" id="sources"></ul>
+</section>
+
+<script type="module">
+import { ROLLS, SOURCES, DATA_NOTE, CURRENCY_ICONS, UNIQUE_TABLET_ICONS } from './rolls.js';
+const { esc } = Site;
+const $ = (s) => document.querySelector(s);
+const store = { get(k, d) { try { const v = localStorage.getItem('rolls:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('rolls:' + k, JSON.stringify(v)); } catch {} } };
+
+// Price unit comes from the shared "Prices in" picker in the top bar.
+let unit = Site.unit || 'chaos';
+Site.onUnit?.((u) => { unit = u; render(); });
+let kind = store.get('kind', 'all');
+let market = { prices: {}, rates: null };
+// Prices you saw on the trade site: {rollId: {div, at}}. They replace the guide range in ranking.
+let checked = store.get('checked', {});
+
+const rate = (u) => u === 'div' ? 1 : market.rates?.[u === 'ex' ? 'exalted' : 'chaos'] || null;
+// Convert a {lo,hi,u} range to divines. Without a live rate, ex ranges can't be converted.
+const toDiv = (v, u) => (u === 'div' ? v : rate(u) ? v / rate(u) : null);
+function fmt(div) {
+  if (div == null || !Number.isFinite(div)) return '–';
+  const r = rate(unit); if (!r) return fmt2(div, 'div');
+  return fmt2(div * r, unit);
+}
+function fmt2(v, u) {
+  const a = Math.abs(v);
+  const s = a >= 1000 ? Math.round(v).toLocaleString() : a >= 100 ? v.toFixed(0) : a >= 10 ? v.toFixed(1) : a >= 1 ? v.toFixed(2) : v.toFixed(3);
+  return s + ' ' + ({ div: 'div', ex: 'ex', chaos: 'c' }[u]);
+}
+// Text to paste into the trade site's "Add Stat Filter" box: the mod without numbers and notes.
+const modSearch = (m) => m.replace(/\(.*?\)/g, '').replace(/[#%+\d–-]+/g, ' ').replace(/\s+/g, ' ').trim();
+const mkt = (name) => market.prices[name.toLowerCase()] || null;
+// Icon <img>; hides itself if the image fails so a broken link never shows.
+const ico = (src, cls = 'ic') => (src ? `<img class="${cls}" src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">` : '');
+const curIcon = (n) => mkt(n)?.img || Site.iconUrl?.(n) || CURRENCY_ICONS[n.toLowerCase()] || null;
+
+function cost(r) {
+  if (!r.cost) return null;
+  let div = 0; const missing = [];
+  for (const [n, q] of r.cost) { const p = mkt(n); if (p) div += p.div * q; else missing.push(n); }
+  return { div, missing };
+}
+function fragValue(r) {
+  if (!r.fragments) return null;
+  const frags = Object.values(market.prices).filter((p) => /crisis fragment/i.test(p.name));
+  if (!frags.length) return null;
+  const avg = frags.reduce((s, p) => s + p.div, 0) / frags.length;
+  return { each: avg, total: avg * r.fragments, n: frags.length, img: frags.find((p) => p.img)?.img };
+}
+function sellDiv(r) {
+  const c = checked[r.id];
+  if (c && c.div > 0) return { lo: c.div, hi: c.div, mid: c.div, mine: c };
+  if (r.sell) { const lo = toDiv(r.sell.lo, r.sell.u), hi = toDiv(r.sell.hi, r.sell.u); return lo == null ? null : { lo, hi, mid: Math.sqrt(lo * hi) }; }
+  const f = fragValue(r); return f ? { lo: f.total * 0.3, hi: f.total * 0.6, mid: f.total * 0.45, frag: true } : null;
+}
+
+function tradeUrl(r) {
+  const league = Site.league || 'Standard';
+  const t = r.trade;
+  const filters = { type_filters: { filters: { category: { option: t.category }, rarity: { option: 'nonunique' } } } };
+  if (t.tier) filters.map_filters = { filters: { map_tier: { min: t.tier } } };
+  if (t.corrupted) filters.misc_filters = { filters: { corrupted: { option: 'true' } } };
+  // A stat is an id, or [id, min].
+  const st = (x) => (Array.isArray(x) ? { id: 'explicit.stat_' + x[0], value: { min: x[1] } } : { id: 'explicit.stat_' + x });
+  const stats = [{ type: 'and', filters: (t.and || []).map(st) }];
+  if (t.any) stats.push({ type: 'count', value: { min: 1 }, filters: t.any.map(st) });
+  const query = { status: { option: 'online' }, filters, stats };
+  if (t.type) query.type = t.type;
+  return `https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(league)}?q=${encodeURIComponent(JSON.stringify({ query, sort: { price: 'asc' } }))}`;
+}
+
+function render() {
+  document.querySelectorAll('#kind button').forEach((b) => b.classList.toggle('on', b.dataset.k === kind));
+  const rows = ROLLS.filter((r) => kind === 'all' || r.kind === kind).map((r) => ({ r, s: sellDiv(r), c: cost(r) }));
+  // Sort by sell midpoint; rows we can't convert yet (no rate) fall back to the source unit order.
+  const fallback = (r) => (r.sell ? (r.sell.u === 'div' ? r.sell.hi : r.sell.hi / 300) : 0);
+  rows.sort((a, b) => (b.s?.mid ?? fallback(b.r)) - (a.s?.mid ?? fallback(a.r)));
+  const maxHi = Math.log10(Math.max(...rows.map((x) => x.s?.hi || 0.01)) * 1000 + 1);
+  $('#list').innerHTML = rows.map(({ r, s, c }) => {
+    const guess = r.guess || r.hiGuess;
+    const price = s?.mine ? fmt(s.mid) : s ? `${fmt(s.lo)} – ${fmt(s.hi)}` : r.sell ? `${r.sell.lo} – ${r.sell.hi} ${r.sell.u}` : 'needs fragment prices';
+    const w = s ? (Math.log10(s.hi * 1000 + 1) / maxHi) * 100 : 0, l = s ? (Math.log10(s.lo * 1000 + 1) / maxHi) * 100 : 0;
+    const f = fragValue(r);
+    const margin = s && c && !c.missing.length ? s.mid - c.div : null;
+    return `<article class="roll${r.skip ? ' skip' : ''}">
+      <div class="head">
+        ${ico(r.icon, 'art')}
+        <div>
+        <h3>${esc(r.name)} <span class="tag k-${r.kind}">${r.kind}</span>${r.guess ? '<span class="tag guess" title="No guide gave a price for this roll">price is a guess</span>' : r.hiGuess ? '<span class="tag guess" title="The guide gave only a lower bound; the top is a guess">top end is a guess</span>' : ''}${r.skip ? '<span class="tag">don\'t list</span>' : ''}</h3>
+        <ul class="mods">${r.mods.map((m) => `<li><span>${esc(m)}</span> <button class="sm cp" data-copy="${esc(modSearch(m))}" title="Copy, then paste into Add Stat Filter on the trade site">Copy</button></li>`).join('')}</ul>
+        <p class="why">${esc(r.why)}</p>
+        ${r.note ? `<p class="fine">${esc(r.note)}</p>` : ''}
+        </div>
+      </div>
+      <div class="money">
+        <span class="lbl" style="margin:0">${s?.mine ? `Your trade check, ${esc(new Date(s.mine.at).toLocaleDateString([], { month: 'short', day: 'numeric' }))}` : s?.frag ? 'Sells for (guess: 30–60% of its fragments)' : 'Sells for'}</span>
+        <div class="price">${price}</div>
+        <div class="pbar" aria-hidden="true"><i style="left:${l}%;width:${Math.max(2, w - l)}%"></i></div>
+        ${s?.mine && r.sell ? `<span class="fine" style="margin:0">Guide said ${r.sell.lo}–${r.sell.hi} ${r.sell.u}</span>` : ''}
+        <label class="mine"><span>I saw it on trade for</span><span class="row"><input type="number" min="0" step="any" inputmode="decimal" data-mine="${r.id}" value="${checked[r.id] ? +(checked[r.id].div * (rate(unit) || 1)).toPrecision(4) : ''}" placeholder="price"><span class="u">${rate(unit) ? { div: 'div', ex: 'ex', chaos: 'c' }[unit] : 'div'}</span></span></label>
+        <div class="kv">
+          ${f ? `<span>${ico(f.img)}${r.fragments} Crisis Fragments</span><b>${fmt(f.total)}</b>` : ''}
+          ${c ? `<span>Craft cost / try <span class="coins">${r.cost.map(([n]) => ico(curIcon(n))).join('')}</span></span><b>${c.missing.length === r.cost.length ? '–' : fmt(c.div)}${c.missing.length ? ' *' : ''}</b>` : ''}
+          ${margin != null ? `<span>Margin if it hits</span><b class="${margin >= 0 ? 'pos' : 'neg'}">${margin >= 0 ? '+' : ''}${fmt(margin)}</b>` : ''}
+        </div>
+      </div>
+      ${c ? `<details><summary>Craft steps${c.missing.length ? ` · * no poe.ninja price yet for ${esc(c.missing.join(', '))}` : ''}</summary><p class="fine">${r.cost.map(([n, q]) => `${ico(curIcon(n))}${q}× ${esc(n)} (${mkt(n) ? fmt(mkt(n).div) : 'no price'})`).join(' · ')}</p><p class="fine">${esc(r.costNote || '')}</p></details>` : ''}
+      <div class="acts">
+        <a class="btn" href="${esc(tradeUrl(r))}" target="_blank" rel="noopener">Trade search ↗</a>
+        ${r.stash ? `<code>${esc(r.stash)}</code><button class="sm" data-copy="${esc(r.stash)}">Copy stash search</button>` : ''}
+        <span class="fine" style="margin:0">Source: ${r.src.length ? r.src.map((k) => `<a href="${SOURCES[k].url}" target="_blank" rel="noopener">${esc(SOURCES[k].label)}</a>`).join(', ') : 'none, our guess'}</span>
+      </div>
+    </article>`;
+  }).join('');
+
+  const tabs = Object.values(market.prices).filter((p) => p.src === 'UniqueTablets').sort((a, b) => b.div - a.div);
+  $('#uniques').innerHTML = tabs.length
+    ? `<table><thead><tr><th>Tablet</th><th class="n">Price</th><th class="n">7-day change</th></tr></thead><tbody>${tabs.map((p) => `<tr><td>${ico(p.img || Site.iconUrl?.(p.name) || UNIQUE_TABLET_ICONS[p.name.toLowerCase()], 'uimg')}<span class="uname">${esc(p.name)}</span></td><td class="n">${fmt(p.div)}</td><td class="n ${p.change > 0 ? 'pos' : p.change < 0 ? 'neg' : ''}">${p.change == null ? '–' : (p.change > 0 ? '+' : '') + p.change.toFixed(0) + '%'}</td></tr>`).join('')}</tbody></table>`
+    : '<p class="fine">No unique tablet prices from poe.ninja for this league yet. New leagues take a few hours to fill in.</p>';
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-copy]'); if (!b) return;
+  navigator.clipboard?.writeText(b.dataset.copy).then(() => { const t = b.textContent; b.textContent = 'Copied'; setTimeout(() => (b.textContent = t), 1200); });
+});
+document.addEventListener('change', (e) => {
+  const id = e.target.dataset?.mine; if (!id) return;
+  const v = parseFloat(e.target.value);
+  if (v > 0) checked[id] = { div: v / (rate(unit) || 1), at: Date.now() }; else delete checked[id];
+  store.set('checked', checked); render();
+});
+$('#kind').onclick = (e) => { const k = e.target.dataset.k; if (k) { kind = k; store.set('kind', k); render(); } };
+$('#refresh').onclick = () => Site.refresh();
+
+async function loadPrices() {
+  $('#status').textContent = 'Loading prices…';
+  try {
+    const j = await Site.prices();
+    market = { ...j, prices: j.prices || {} };
+    const when = new Date(j.fetchedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const r = j.rates || {};
+    $('#status').innerHTML = `Live prices for <b>${esc(j.league)}</b> from poe.ninja, fetched ${esc(when)}` +
+      (r.exalted ? ` · 1 div = <b>${Math.round(r.chaos * 10) / 10}</b> chaos = <b>${Math.round(r.exalted)}</b> ex` : '');
+  } catch (e) {
+    market = { prices: {}, rates: null };
+    $('#status').innerHTML = `<span class="warn">Couldn't load poe.ninja prices (${esc(e.message)}).</span> Showing guide ranges in their original units.`;
+  }
+  render();
+}
+Site.onLeague(loadPrices);
+$('#datanote').textContent = DATA_NOTE;
+$('#sources').innerHTML = Object.values(SOURCES).map((s) => `<li><a href="${s.url}" target="_blank" rel="noopener">${esc(s.label)}</a></li>`).join('');
+render();
+Site.ready.then(loadPrices);
+Site.icons?.().then(render);
+</script>
+</body>
+</html>

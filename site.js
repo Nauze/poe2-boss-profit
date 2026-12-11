@@ -20,6 +20,9 @@
     { href: '/lineage/', label: 'Lineage gems',
       desc: 'Every lineage support gem ranked by price, with the boss or map that drops it and what raises your odds.',
       emblem: '<path d="M24 4 40 16 34 42H14L8 16Z" fill="var(--magic)"/><path d="M24 12 32 18 29 34H19L16 18Z" fill="var(--rare)"/>' },
+    { href: '/rolls/', label: 'Map & tablet rolls',
+      desc: 'Which waystone and tablet mods sell for a lot, guide price ranges, live craft cost, and prefilled trade searches.',
+      emblem: '<path d="M24 6 40 24 24 42 8 24Z" fill="var(--magic)"/><path d="M24 14 32 24 24 34 16 24Z" fill="var(--rare)"/>' },
   ];
   const SKINS = [['lilac', 'Lilac night'], ['dusk', 'Dusk'], ['amethyst', 'Amethyst'], ['lavender', 'Lavender (light)']];
   const get = (k, d) => { try { const v = localStorage.getItem('site:' + k); return v == null ? d : v; } catch { return d; } };
