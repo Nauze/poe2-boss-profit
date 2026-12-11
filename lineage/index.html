@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="/site.css">
 <script src="/site.js"></script>
 <script src="./gems.js"></script>
+<script src="./details-extra.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -44,6 +45,8 @@ td{padding:8px;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transpa
 .chips{display:flex;flex-wrap:wrap;gap:4px}
 .chip{font-size:13px;padding:1px 8px;border:1px solid var(--line);border-radius:99px;background:var(--panel2);color:var(--ink);min-height:0;cursor:pointer}
 .new{display:inline-block;font-size:11px;font-weight:600;padding:0 6px;border-radius:99px;background:var(--gold);color:var(--bg);vertical-align:2px;white-space:nowrap}
+.new.chg{background:var(--magic)}
+.det .chg1{border:1px solid var(--magic);border-radius:6px;padding:8px 12px;background:var(--panel)}.det .chg1 h4{color:var(--magic)}
 .chip.global{color:var(--good)}.chip.abyss{color:var(--magic)}
 .chip:hover{border-color:var(--gold)}
 .unk{font-size:13px;color:var(--uniq)}.unk small{display:block;color:var(--mute)}
@@ -52,6 +55,20 @@ td{padding:8px;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transpa
 #sources button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:left;background:transparent;border-color:transparent;padding:6px 8px}
 #sources button:hover,#sources button[aria-pressed=true]{background:var(--panel2);border-color:var(--line)}
 #sources span{font-size:13px;color:var(--mute);grid-column:1/-1}
+.more{font-size:12px;min-height:28px;padding:2px 8px;margin-left:6px;vertical-align:1px;color:var(--gold)}
+tr.is-open td{border-bottom-color:transparent}
+tr.detail td{padding:0 8px 14px}
+.det{background:var(--well);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:grid;gap:10px;max-width:78ch}
+.det .tags{display:flex;flex-wrap:wrap;gap:4px}.det .tags span{font-size:12px;padding:1px 8px;border-radius:99px;background:var(--panel2);color:var(--mute)}
+.det .stats{display:flex;flex-wrap:wrap;gap:6px}
+.det .st{display:inline-flex;gap:6px;align-items:baseline;font-size:13px;padding:3px 9px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.det .st span{color:var(--mute)}.det .st b{color:var(--ink)}
+.det p{margin:0}.det .desc{font-style:italic;color:var(--ink)}
+.det .sk{border-left:3px solid var(--magic);padding:2px 0 2px 12px;display:grid;gap:6px}.det .sk.sup{border-left-color:var(--gold)}
+.det h4{margin:0;font:600 15px Inter,system-ui,sans-serif;color:var(--gold)}.det h5{margin:4px 0 0;font:600 13px Inter,system-ui,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.det ul{margin:0;padding-left:18px;display:grid;gap:3px}.det li{color:var(--magic)}
+.det .v{color:var(--rare);font-weight:600}.det .kwd{text-decoration:underline dotted;text-underline-offset:3px}
+.det .flav{color:var(--uniq);font-style:italic;font-size:14px}.det .src,.det .small{font-size:12px;color:var(--mute)}
 #sources .mini{display:flex;flex-wrap:wrap;gap:2px}#sources .mini img{width:22px;height:22px}
 #sources b{color:var(--rare);font-variant-numeric:tabular-nums}
 .tips dt{font-weight:600;color:var(--gold);margin-top:10px}.tips dd{margin:2px 0 0;color:var(--mute);font-size:14px}
@@ -73,11 +90,8 @@ aside{display:grid;gap:20px;align-content:start}
       <option value="abyss">Abyss troves</option>
       <option value="unknown">Source not known yet</option>
       <option value="new">New in 1.0</option>
+      <option value="changed">Changed in 1.0</option>
     </select></label>
-    <div><div style="font-size:13px;color:var(--mute)">Price in</div>
-      <div class="seg" role="group" aria-label="Price unit">
-        <button data-u="chaos">Chaos</button><button data-u="ex">Exalted</button><button data-u="div">Divine</button>
-      </div></div>
     <button id="clear" hidden>Clear source filter</button>
     <button id="refresh">Refresh prices</button>
   </div>
@@ -108,8 +122,8 @@ aside{display:grid;gap:20px;align-content:start}
 {
 const $ = (s) => document.querySelector(s);
 const esc = Site.esc;
-const UNIT_KEY = 'site:unit';
-let unit = (() => { try { return localStorage.getItem(UNIT_KEY) || 'chaos'; } catch { return 'chaos'; } })();
+// Price unit comes from the "Prices in" menu in the top bar.
+let unit = Site.unit || 'chaos';
 let market = { prices: {}, rates: null };
 let pick = null; // a source name chosen from a chip or the sources list
 
@@ -160,12 +174,8 @@ document.addEventListener('error', (e) => {
   img.src = next;
 }, true);
 
-function setUnit(u) {
-  unit = u;
-  try { localStorage.setItem(UNIT_KEY, u); } catch {}
-  document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.u === u)));
-  render();
-}
+function setUnit(u) { unit = u; render(); }
+Site.onUnit?.(setUnit);
 
 function chips(g) {
   if (!g.from.length) {
@@ -182,21 +192,62 @@ function visible() {
   const k = $('#kind').value;
   return GEMS.filter((g) =>
     (!q || g.name.toLowerCase().includes(q) || g.from.some((s) => s.toLowerCase().includes(q)) || (g.aka || '').toLowerCase().includes(q) || (g.hint || '').toLowerCase().includes(q)) &&
-    (!k || (k === 'new' ? g.isNew : kinds(g).has(k))) &&
+    (!k || (k === 'new' ? g.isNew : k === 'changed' ? !!g.changes : kinds(g).has(k))) &&
     (!pick || g.from.includes(pick)));
+}
+
+// ---- Full stats: game-data export (data/lineage.json) + 1.0 gems it doesn't have yet (details-extra.js) ----
+const open = new Set();
+let DETAILS = null, DETAILS_VERSION = '';
+let detailsP = null;
+function loadDetails() {
+  if (!detailsP) detailsP = fetch('/data/lineage.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)
+    .then((j) => { DETAILS = j?.gems || {}; DETAILS_VERSION = j?.version || ''; render(); });
+  return detailsP;
+}
+// "[Id|Shown]" / "[Id]" keyword markup from the game text -> highlighted words.
+const kw = (t) => esc(t).replace(/\[([^\]|]+)(?:\|([^\]]+))?\]/g, (_, id, shown) => `<span class="kwd">${shown ?? id}</span>`);
+// Highlight numbers and ranges so the values stand out.
+const nums = (h) => h.replace(/(?<![#\w])(\(?-?\d[\d.,]*(?:–-?\d[\d.,]*\))?%?)/g, '<b class="v">$1</b>');
+const line = (t) => nums(kw(t));
+function detail(g) {
+  if (!DETAILS) { loadDetails(); return '<p class="mute">Loading stats…</p>'; }
+  const key = g.name.toLowerCase();
+  const extra = window.LINEAGE_EXTRA?.[key];
+  const d = extra || DETAILS[key];
+  if (!d) return `<div class="det"><p class="warn">The full stats for this 1.0 gem aren't published in readable game data yet. They'll show here once they are.</p></div>`;
+  const chip = (label, v) => v ? `<span class="st"><span>${esc(label)}</span><b>${esc(v)}</b></span>` : '';
+  const skills = (d.skills || []).map((sk) => `<section class="sk">
+      <h4>Grants: ${esc(sk.name || 'Triggered skill')}</h4>
+      <div class="stats">${chip('Level', sk.levels ? `${sk.levels[0]}–${sk.levels[1]}` : '')}${chip('Cooldown', sk.cooldown)}${chip('Uses', sk.uses)}${chip('Crit chance', sk.crit)}${chip('Damage', sk.damage)}</div>
+      ${sk.levels ? '<p class="mute small">Copies the level of the gem it is socketed in. Ranges show level 1 to 20.</p>' : ''}
+      ${sk.desc ? `<p class="desc">${kw(sk.desc)}</p>` : ''}
+      ${sk.sets.map((ss) => `${ss.label && ss.label !== sk.name ? `<h5>${esc(ss.label)}</h5>` : ''}<ul>${ss.lines.map((l) => `<li>${line(l)}</li>`).join('')}</ul>`).join('')}
+    </section>`).join('');
+  return `<div class="det">
+    <div class="tags">${d.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>
+    <div class="stats">${chip('Requires', d.req ? 'Level ' + d.req : '')}${chip('Attribute', (d.attr || []).join(' / '))}${chip('Cooldown', d.cooldown)}</div>
+    <p class="desc">${kw(d.text)}</p>
+    ${g.changes && !extra ? `<section class="chg1"><h4>Changed in patch 1.0</h4><ul>${g.changes.map((l) => `<li>${line(l)}</li>`).join('')}</ul><p class="small">The numbers below are from before 1.0. Where they disagree with these changes, the changes win.</p></section>` : ''}
+    <section class="sk sup"><h4>Support effect</h4><ul>${d.support.map((l) => `<li>${line(l)}</li>`).join('')}</ul></section>
+    ${skills}
+    ${d.flavour ? `<p class="flav">${esc(d.flavour)}</p>` : ''}
+    <p class="src">${extra ? 'Stats from poe2db (patch 1.0), read Dec 11 2026.' : `Stats from the game-data export, version ${esc(DETAILS_VERSION)}${g.changes ? '' : '. The 1.0 patch notes list no change to this gem'}.`}</p>
+  </div>`;
 }
 
 function render() {
   const list = visible().map((g) => ({ g, p: priceOf(g) }))
     .sort((a, b) => (b.p?.div ?? -1) - (a.p?.div ?? -1) || a.g.name.localeCompare(b.g.name));
   const top = Math.max(...list.map((x) => x.p?.div || 0), 0) || 1;
-  $('#rows').innerHTML = list.map(({ g, p }, i) => `<tr>
+  $('#rows').innerHTML = list.map(({ g, p }, i) => `<tr class="${open.has(g.name) ? 'is-open' : ''}">
     <td class="rk">${p ? i + 1 : ''}</td>
-    <td><span class="gem">${icon(g, p)}<span data-item="${esc(g.name)}">${esc(g.name)}${g.isNew ? ' <span class="new" title="Added in patch 1.0.0">New in 1.0</span>' : ''}</span></span></td>
+    <td><span class="gem">${icon(g, p)}<span><span data-item="${esc(g.name)}">${esc(g.name)}</span>${g.isNew ? ' <span class="new" title="Added in patch 1.0">New in 1.0</span>' : ''}${g.changes ? ' <span class="new chg" title="Rebalanced in patch 1.0">Changed in 1.0</span>' : ''}
+      <button class="more" data-open="${esc(g.name)}" aria-expanded="${open.has(g.name)}">${open.has(g.name) ? 'Hide stats' : 'Full stats'}</button></span></span></td>
     <td>${chips(g)}</td>
     <td class="n val">${p ? `<b>${fmt(p.div)}</b><i style="width:${Math.max(4, (p.div / top) * 80).toFixed(0)}%"></i>` : '<span class="mute">no price</span>'}</td>
     <td class="n hide-s">${p?.change == null ? '<span class="mute">–</span>' : `<span class="${p.change >= 0 ? 'up' : 'down'}">${p.change > 0 ? '+' : ''}${p.change.toFixed(0)}%</span>`}</td>
-  </tr>`).join('') || '<tr><td colspan="5" class="mute">No gems match.</td></tr>';
+  </tr>${open.has(g.name) ? `<tr class="detail"><td colspan="5">${detail(g)}</td></tr>` : ''}`).join('') || '<tr><td colspan="5" class="mute">No gems match.</td></tr>';
   $('#clear').hidden = !pick;
   $('#clear').textContent = pick ? `Clear: ${pick}` : '';
   renderSources();
@@ -217,6 +268,8 @@ function renderSources() {
 }
 
 document.addEventListener('click', (e) => {
+  const o = e.target.closest('[data-open]');
+  if (o) { const n = o.dataset.open; open.has(n) ? open.delete(n) : open.add(n); loadDetails(); render(); return; }
   const b = e.target.closest('[data-src]');
   if (!b) return;
   pick = pick === b.dataset.src ? null : b.dataset.src;
@@ -226,7 +279,6 @@ document.addEventListener('click', (e) => {
 $('#clear').onclick = () => { pick = null; render(); };
 $('#q').oninput = render;
 $('#kind').onchange = render;
-document.querySelectorAll('.seg button').forEach((b) => { b.onclick = () => setUnit(b.dataset.u); });
 
 async function loadPrices() {
   $('#status').textContent = 'Loading prices…';
@@ -247,7 +299,7 @@ async function loadPrices() {
 $('#tips').innerHTML = window.LINEAGE_TIPS.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('');
 $('#datanote').innerHTML = `Drop sources from <a href="https://poe2db.tw/us/Lineage_Supports" style="color:var(--rare)">poe2db</a>, checked ${esc(window.LINEAGE_CHECKED)}. ` +
   `${GEMS.filter((g) => !g.from.length).length} gems, mostly new in 1.0, have no published source yet; lines marked "Guess" are ours, not confirmed. ` +
-  `Matches the 1.0.0 full release: ${GEMS.filter((g) => g.isNew).length} gems marked "New in 1.0" were added in that patch, and it removed none. The community has not published drop rates, so this ranks by price, not by profit per hour.`;
+  `Matches the 1.0 full release: ${GEMS.filter((g) => g.isNew).length} gems marked "New in 1.0" were added, Brutus' Brain was removed, and ${GEMS.filter((g) => g.changes).length} gems marked "Changed in 1.0" were rebalanced. The community has not published drop rates, so this ranks by price, not by profit per hour.`;
 Site.onLeague(loadPrices);
 $('#refresh').onclick = () => Site.refresh();
 setUnit(unit);
