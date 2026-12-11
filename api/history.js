@@ -23,7 +23,7 @@ export default async function handler(req, res) {
   const part = Math.max(0, Math.floor(+sp.get('part') || 0));
   try {
     const data = await loadHistory(league, UA, { types: [type], concurrency: 3, minDays: finished ? 7 : 1, offset: part * PART_SIZE, limit: PART_SIZE });
-    if (!data.items.length && data.errorCount) throw new Error('no history returned: ' + (data.errors || []).join('; '));
+    if (!data.items.length && data.errorCount && finished) throw new Error('no history returned: ' + (data.errors || []).join('; '));
     data.part = part;
     data.parts = Math.max(1, Math.ceil((data.total || 0) / PART_SIZE));
     data.finished = finished;
