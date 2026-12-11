@@ -407,7 +407,7 @@ function render() {
   legend(); picks(all); table(all); scatter(all); line();
   const L = loading;
   const parts = [PAST[0], PAST[1]].map((l) => data[l]?.days ? `${l}: ${data[l].items.length} items, ${data[l].days} days from ${data[l].start}` : null).filter(Boolean);
-  $('#status').textContent = (L.done < L.total ? `Loading price history: ${L.done} of ${L.total} parts… ` : '') + (parts.length ? parts.join(' · ') + `. ${all.length} match.` : '') +
+  $('#status').textContent = (L.waiting ? `poe.ninja is busy; retrying ${L.total - L.done} missing parts shortly… ` : L.done < L.total ? `Loading price history: ${L.done} of ${L.total} parts… ` : '') + (parts.length ? parts.join(' · ') + `. ${all.length} match.` : '') +
     (L.failed.length && L.done >= L.total ? ` Some parts didn't load (${L.failed.map((f) => f[1]).join(', ')}); reload the page to retry.` : '');
 }
 let raf = 0;
@@ -443,10 +443,14 @@ async function loadLeagues(leagues) {
     }
   };
   await run(jobs);
-  const retry = loading.failed.filter(([l]) => leagues.includes(l));
-  if (retry.length) {
+  // poe.ninja throttles bursts (429) while the cache is cold: retry what failed, waiting longer each round.
+  for (const wait of [20000, 60000, 120000]) {
+    const retry = loading.failed.filter(([l]) => leagues.includes(l));
+    if (!retry.length) break;
     loading.failed = loading.failed.filter((f) => !retry.includes(f)); loading.done -= retry.length;
-    await new Promise((r) => setTimeout(r, 15000));
+    loading.waiting = true; render();
+    await new Promise((r) => setTimeout(r, wait));
+    loading.waiting = false;
     await run(retry);
   }
   rebuild(); chips(); render();
