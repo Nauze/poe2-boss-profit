@@ -44,7 +44,7 @@ a.card:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .mv h3{font-size:17px;margin-bottom:6px}
 .row{display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .row:first-of-type{border-top:0}
-.row img{width:28px;height:28px;object-fit:contain}
+.row .site-ic{width:28px;height:28px}
 .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .up{color:var(--good)}.down{color:var(--bad)}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
@@ -55,26 +55,9 @@ footer{font-size:13px;color:var(--mute)}
 <body>
 <main class="wrap">
   <h1>Make currency in Path of Exile 2</h1>
-  <p class="lede">Tools that price your choices with live poe.ninja data: which pinnacle boss is worth the key, which rare is worth crafting, and what is moving on the market today.</p>
+  <p class="lede">Tools that price your choices with live poe.ninja data: which pinnacle boss is worth the key, which rare is worth crafting, what to buy early, and what is moving on the market today.</p>
 
-  <div class="cards">
-    <a class="card" href="/bosses/">
-      <span class="emb"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4c-9 0-16 7-16 16 0 6 3 10 6 12v8h4v-5h4v5h4v-5h4v5h4v-8c3-2 6-6 6-12 0-9-7-16-16-16Z" fill="var(--gold)"/><circle cx="17" cy="21" r="4" fill="var(--panel2)"/><circle cx="31" cy="21" r="4" fill="var(--panel2)"/></svg></span>
-      <div><h3>Boss profit</h3><p>Rank pinnacle bosses by expected profit per kill: key cost in, unique drops out, with a simulator for your next 10 runs.</p><span class="go">Open →</span></div>
-    </a>
-    <a class="card" href="/craft/">
-      <span class="emb"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 38 30 16l4 4-22 22Z" fill="var(--gold)"/><path d="M28 8l12 12-6 6-12-12Z" fill="var(--magic)"/><circle cx="38" cy="38" r="5" fill="var(--rare)"/></svg></span>
-      <div><h3>Craft planner</h3><p>Meta rare gear with step-by-step craft flowcharts, expected cost from live currency prices, and a sell-price check.</p><span class="go">Open →</span></div>
-    </a>
-    <a class="card" href="/lineage/">
-      <span class="emb"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 40 16 34 42H14L8 16Z" fill="var(--magic)"/><path d="M24 12 32 18 29 34H19L16 18Z" fill="var(--rare)"/></svg></span>
-      <div><h3>Lineage gems</h3><p>Every lineage support gem ranked by price, with the boss or map that drops it and what raises your odds.</p><span class="go">Open →</span></div>
-    </a>
-    <div class="card soon">
-      <span class="emb"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 10v28M10 24h28" stroke="var(--mute)" stroke-width="4" stroke-linecap="round"/></svg></span>
-      <div><h3>More modules</h3><p>Next up: tell me what you'd use. Ideas: currency flips, map and tablet profit, essence and omen flips.</p></div>
-    </div>
-  </div>
+  <div class="cards" id="cards"></div>
 
   <section class="movers" aria-labelledby="mv-h">
     <h2 id="mv-h">Market movers</h2>
@@ -90,10 +73,9 @@ footer{font-size:13px;color:var(--mute)}
 <script>
 {
 const esc = Site.esc;
-const fmt = (v) => v >= 100 ? Math.round(v).toLocaleString() : v >= 1 ? v.toFixed(2) : v.toFixed(3);
 function row(p) {
-  return `<div class="row">${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span></span>'}
-    <span>${esc(p.name)}</span><span class="n">${fmt(p.div)} div</span><span class="n ${p.change >= 0 ? 'up' : 'down'}">${p.change > 0 ? '+' : ''}${Math.round(p.change)}%</span></div>`;
+  return `<div class="row">${Site.ico(p.name, { url: p.img })}
+    <span>${esc(p.name)}</span><span class="n">${Site.fmt(p.div)}</span><span class="n ${p.change >= 0 ? 'up' : 'down'}">${p.change > 0 ? '+' : ''}${Math.round(p.change)}%</span></div>`;
 }
 async function movers() {
   try {
@@ -108,8 +90,15 @@ async function movers() {
     document.getElementById('mv-note').textContent = "Couldn't load poe.ninja right now.";
   }
 }
+document.getElementById('cards').innerHTML = Site.modules.map((m) => `<a class="card" href="${m.href}">
+    <span class="emb"><svg viewBox="0 0 48 48" aria-hidden="true">${m.emblem || ''}</svg></span>
+    <div><h3>${esc(m.label)}</h3><p>${esc(m.desc || '')}</p><span class="go">Open →</span></div></a>`).join('') +
+  `<div class="card soon"><span class="emb"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 10v28M10 24h28" stroke="var(--mute)" stroke-width="4" stroke-linecap="round"/></svg></span>
+    <div><h3>More on the way</h3><p>Map and tablet rolls are being built.</p></div></div>`;
 Site.ready.then(movers);
+Site.icons().then(movers);
 Site.onLeague(movers);
+Site.onUnit(movers);
 }
 </script>
 </body>
