@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PoE2 boss profit</title>
+<meta name="claude:search" content="A Path of Exile 2 pinnacle boss profit calculator. Pick a boss to see its entry key cost, unique drop table with chances and live poe.ninja prices, expected value per kill and ROI, and a simulation of profit over many kills. Dark stone and gold styling like a game loot ledger.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a loot ledger kept by an exile; terse, numeric, confident.
+   IDEA: the ranking reads like a ledger of hunts; each boss opens to its loot table.
+   PICTURE: the ranking with profit bars is the picture, then the selected boss's drop table and a profit histogram.
+   COLOUR and TYPE: basalt ground, bone text, unique-item orange accent, divine gold for money, blood red for loss. Cinzel titles, Inter numbers.
+   LAYOUT: controls strip, ranking, then boss detail in two columns that stack under 900px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3efe7,#121110);--panel:light-dark(#fffdf8,#1c1a18);--line:light-dark(#d9d1c2,#2e2a26);
+--ink:light-dark(#1d1a16,#e9e2d4);--dim:light-dark(#6b6357,#9a9081);--uniq:light-dark(#a8501a,#e0843d);
+--gold:light-dark(#8a6a12,#d8b45a);--gain:light-dark(#2f6b2a,#7dbb6a);--loss:light-dark(#a3261d,#e0665a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Cinzel,Georgia,serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4vw,44px)}h2{font-size:clamp(22px,2.6vw,30px)}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1280px;margin:0 auto}
+header.band{padding-bottom:8px}
+.sub{color:var(--dim);margin:8px 0 0;max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin-top:18px}
+label{display:grid;gap:4px;font-size:13px;color:var(--dim)}
+select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:44px}
+input[type=number]{width:7.5em;text-align:right}
+button{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--uniq);outline-offset:2px}
+.seg{display:flex}.seg button{border-radius:0}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}
+.status{font-size:13px;color:var(--dim)}.status b{color:var(--ink)}.warn{color:var(--loss)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:13px;font-weight:500;color:var(--dim);text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.n{text-align:right;white-space:nowrap}
+.rank tr[data-id]{cursor:pointer}.rank tr[data-id]:hover{background:light-dark(#f7f1e4,#201d1a)}
+.rank tr.sel{background:light-dark(#efe4cc,#26221d)}
+.bname{font-weight:600}.mech{font-size:13px;color:var(--dim)}
+.pbar{position:relative;height:10px;background:light-dark(#ebe4d6,#26231f);border-radius:5px;min-width:80px}
+.pbar i{position:absolute;top:0;bottom:0;border-radius:5px}
+.dimv{color:var(--dim)}.pos{color:var(--gain)}.neg{color:var(--loss)}.gold{color:var(--gold)}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;margin-top:18px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.uname{color:var(--uniq);font-weight:600}
+.who{display:flex;gap:12px;align-items:center}
+.av{flex:none;width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:50% 25%;background:#2a2420;border:2px solid var(--line);display:grid;place-items:center;font:700 16px Cinzel,Georgia,serif;color:#d8b45a}
+.sel .av{border-color:var(--uniq)}
+.hero{display:flex;gap:20px;align-items:center}
+.hero .av{width:clamp(96px,14vw,150px);height:clamp(96px,14vw,150px);border-radius:14px;font-size:40px;border-width:3px;box-shadow:0 8px 24px rgb(0 0 0/.35)}
+.ic{width:28px;height:28px;object-fit:contain;vertical-align:middle;margin-right:8px}
+.ic.none{display:inline-block}
+@media(max-width:600px){.av{width:38px;height:38px;font-size:13px}.hero{gap:14px}.ic{width:22px;height:22px;margin-right:6px}}
+.tag{display:inline-block;font-size:12px;padding:1px 6px;border-radius:4px;border:1px solid var(--line);color:var(--dim);margin-left:6px;white-space:nowrap}
+.tag.w{border-color:var(--loss);color:var(--loss)}
+td input[type=number]{width:6.5em;min-height:36px;padding:4px 8px;font-size:15px}
+.big{font-family:Cinzel,Georgia,serif;font-size:clamp(30px,4vw,46px);line-height:1.05}
+.kv{display:grid;grid-template-columns:auto auto;gap:6px 18px;justify-content:start;margin:12px 0}
+.kv span:nth-child(odd){color:var(--dim);font-size:14px}
+.hist{display:flex;align-items:flex-end;gap:2px;height:140px;margin-top:12px;border-bottom:1px solid var(--line)}
+.hist i{flex:1;min-height:1px;border-radius:2px 2px 0 0}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--dim)}
+.scroll{overflow-x:auto}
+.note{font-size:13px;color:var(--dim);margin-top:10px}
+a{color:var(--uniq)}
+footer{font-size:13px;color:var(--dim)}
+@media(max-width:600px){table{font-size:14px}.hide-s{display:none}td,th{padding:8px 5px}}
+@media(prefers-reduced-motion:no-preference){.pbar i,.hist i{transition:width .3s,height .3s}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Which pinnacle boss pays best right now</h1>
+  <p class="sub">Expected profit per kill for Path of Exile 2 pinnacle bosses: key cost in, unique drops out, priced from poe.ninja. Every chance and price is editable, and your edits stay in this browser.</p>
+  <div class="bar">
+    <label>League<select id="league"></select></label>
+    <div><div class="status" style="margin-bottom:4px">Show values in</div>
+      <div class="seg" role="group" aria-label="Currency"><button id="u-div" class="on">Divine</button><button id="u-ex">Exalted</button></div></div>
+    <button id="refresh">Refresh prices</button>
+    <div class="status" id="status">Loading prices…</div>
+  </div>
+</header>
+
+<section class="band" style="padding-top:12px">
+  <div class="scroll"><table class="rank">
+    <thead><tr><th>Boss</th><th class="n">Key cost</th><th class="n hide-s">Loot value</th><th class="n">Profit / kill</th><th class="hide-s"></th><th class="n">ROI</th><th class="n hide-s">Priced</th></tr></thead>
+    <tbody id="rank"></tbody>
+  </table></div>
+  <p class="note" id="datanote"></p>
+</section>
+
+<section class="band" id="detail" style="padding-top:0"></section>
+
+<footer class="band">
+  Prices: <a href="https://poe.ninja/poe2/economy">poe.ninja</a>, refreshed about hourly, cached here for 15 minutes. Drop chances: community samples on <a href="https://www.poe2wiki.net/wiki/Pinnacle_encounter">poe2wiki.net</a>; GGG publishes none. Where a unique has several variants, the cheapest is used. Boss portraits from poe2wiki.net, item icons from GGG's CDN. Fan-made tool, not affiliated with or endorsed by Grinding Gear Games.
+</footer>
+
+<script type="module">
+import { BOSSES, DATA_NOTE } from './bosses.js';
+{
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get(k, d) { try { const v = localStorage.getItem('pbe:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+                set(k, v) { try { localStorage.setItem('pbe:' + k, JSON.stringify(v)); } catch {} } };
+
+let market = { prices: {}, rates: null };
+let unit = store.get('unit', 'div');
+let over = store.get('over', {});      // {"boss|item|p": number, "boss|item|v": divines, "boss|_loot": n, "boss|_cost": n}
+let sel = location.hash.slice(1) || store.get('sel', BOSSES[0].id);
+if (!BOSSES.some((b) => b.id === sel)) sel = BOSSES[0].id;
+
+const mkt = (name) => market.prices[name.toLowerCase()] || null;
+const ov = (k) => (k in over ? over[k] : null);
+const price = (b, name) => ov(`${b.id}|${name}|v`) ?? mkt(name)?.div ?? null;
+const chance = (b, d) => ov(`${b.id}|${d.name}|p`) ?? d.p;
+const exRate = () => market.rates?.exalted || null;
+function fmt(div, sign) {
+  if (div == null || !Number.isFinite(div)) return '–';
+  if (div === 0) return '0';
+  const ex = unit === 'ex' && exRate();
+  const v = ex ? div * exRate() : div;
+  const a = Math.abs(v);
+  const s = a >= 1000 ? Math.round(v).toLocaleString() : a >= 100 ? v.toFixed(0) : a >= 10 ? v.toFixed(1) : a >= 1 ? v.toFixed(2) : v.toFixed(3);
+  return (sign && v > 0 ? '+' : '') + s + (ex ? ' ex' : ' div');
+}
+
+// Probability that each drop appears on one kill.
+function probs(b) {
+  const groups = {};
+  for (const d of b.drops) if (d.group !== 'extra') groups[d.group] = (groups[d.group] || 0) + chance(b, d);
+  return b.drops.map((d) => {
+    const c = chance(b, d);
+    return d.group === 'extra' ? c / 100 : (groups[d.group] ? c / groups[d.group] : 0);
+  });
+}
+
+function calc(b) {
+  const pr = probs(b);
+  let ev = 0, priced = 0, total = 0;
+  const rows = b.drops.map((d, i) => {
+    const v = price(b, d.name);
+    const contrib = v == null ? null : pr[i] * v;
+    total += pr[i];
+    if (v != null) { ev += contrib; priced += pr[i]; }
+    return { d, p: pr[i], v, contrib };
+  });
+  let cost = 0, costKnown = true;
+  for (const e of b.entry) { const v = price(b, e.name); if (v == null) costKnown = false; else cost += v * e.qty; }
+  const loot = ov(`${b.id}|_loot`) ?? 0, extraCost = ov(`${b.id}|_cost`) ?? 0;
+  const value = ev + loot, spend = cost + extraCost;
+  const profit = value - spend;
+  return { rows, ev, value, cost, spend, costKnown, profit, roi: spend > 0 ? profit / spend : null, coverage: total ? priced / total : 0, pr };
+}
+
+const initials = (n) => n.replace(/^(The )?(Vessel of |Arbiter of )?/, '').split(/[ ,]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('');
+function pic(b) {
+  const src = b.art || (b.entry[0] && mkt(b.entry[0].name)?.img);
+  return src ? `<img class="av" src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-i="${esc(initials(b.name))}">`
+             : `<span class="av" aria-hidden="true">${esc(initials(b.name))}</span>`;
+}
+function icon(name) {
+  const src = mkt(name)?.img;
+  return src ? `<img class="ic" src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '';
+}
+// A portrait that fails to load becomes a monogram; a failed item icon just disappears.
+document.addEventListener('error', (e) => {
+  const t = e.target;
+  if (t.matches?.('img.av')) { const sp = document.createElement('span'); sp.className = 'av'; sp.textContent = t.dataset.i; t.replaceWith(sp); }
+  else if (t.matches?.('img.ic')) t.remove();
+}, true);
+
+function renderRank() {
+  const list = BOSSES.map((b) => ({ b, c: calc(b) })).sort((x, y) => (y.c.costKnown ? y.c.profit : -1e15) - (x.c.costKnown ? x.c.profit : -1e15));
+  const max = Math.max(1e-9, ...list.map((x) => Math.abs(x.c.profit)));
+  $('#rank').innerHTML = list.map(({ b, c }) => {
+    const w = Math.abs(c.profit) / max * 50;
+    const bar = c.profit >= 0 ? `left:50%;width:${w}%;background:var(--gain)` : `right:50%;width:${w}%;background:var(--loss)`;
+    return `<tr data-id="${b.id}" class="${b.id === sel ? 'sel' : ''}" tabindex="0">
+      <td><div class="who">${pic(b)}<div><div class="bname">${esc(b.name)}</div><div class="mech">${esc(b.mech)}${b.entry.length ? '<span class="hide-s"> · ' + b.entry.map((e) => (e.qty > 1 ? e.qty + '× ' : '') + esc(e.name)).join(', ') + '</span>' : ''}</div></div></div></td>
+      <td class="n">${c.costKnown ? fmt(c.spend) : '<span class="warn">no price</span>'}</td>
+      <td class="n gold hide-s">${fmt(c.value)}</td>
+      <td class="n ${c.coverage < 0.6 ? 'dimv' : c.profit >= 0 ? 'pos' : 'neg'}" ${c.coverage < 0.6 ? 'title="Many drops have no price yet, so this is a lower bound"' : ''}><b>${c.costKnown ? (c.coverage < 0.6 ? '≥ ' : '') + fmt(c.profit, true) : '–'}</b></td>
+      <td class="hide-s" style="width:18%"><div class="pbar"><i style="${bar}"></i></div></td>
+      <td class="n">${c.roi == null || !c.costKnown ? '–' : Math.round(c.roi * 100) + '%'}</td>
+      <td class="n hide-s ${c.coverage < 0.8 ? 'warn' : ''}">${Math.round(c.coverage * 100)}%</td></tr>`;
+  }).join('');
+}
+
+function simulate(b, c, kills, n = 4000) {
+  const groups = {};
+  b.drops.forEach((d, i) => { if (d.group !== 'extra') (groups[d.group] ||= []).push(i); });
+  const val = c.rows.map((r) => r.v ?? 0);
+  const out = new Float64Array(n);
+  const fixed = (ov(`${b.id}|_loot`) ?? 0) - c.spend;
+  for (let s = 0; s < n; s++) {
+    let t = 0;
+    for (let k = 0; k < kills; k++) {
+      for (const g in groups) { let r = Math.random(), acc = 0; for (const i of groups[g]) { acc += c.pr[i]; if (r < acc) { t += val[i]; break; } } }
+      b.drops.forEach((d, i) => { if (d.group === 'extra' && Math.random() < c.pr[i]) t += val[i]; });
+      t += fixed;
+    }
+    out[s] = t;
+  }
+  out.sort();
+  return out;
+}
+
+function renderSim(b, c) {
+  const kills = Math.max(1, Math.min(500, +($('#kills')?.value || store.get('kills', 10))));
+  const r = simulate(b, c, kills);
+  const q = (p) => r[Math.min(r.length - 1, Math.floor(p * r.length))];
+  const win = r.filter((x) => x > 0).length / r.length;
+  const lo = q(0.02), hi = q(0.98), bins = 30, h = new Array(bins).fill(0), span = hi - lo || 1;
+  for (const x of r) { const k = Math.floor((x - lo) / span * bins); if (k >= 0 && k < bins) h[k]++; }
+  const mx = Math.max(...h, 1);
+  $('#sim').innerHTML = `
+    <div class="kv"><span>Chance to end in profit</span><b class="${win >= 0.5 ? 'pos' : 'neg'}">${Math.round(win * 100)}%</b>
+    <span>Typical result (median)</span><b>${fmt(q(0.5), true)}</b>
+    <span>Bad run (1 in 10)</span><b>${fmt(q(0.1), true)}</b>
+    <span>Good run (1 in 10)</span><b>${fmt(q(0.9), true)}</b></div>
+    <div class="hist" aria-label="Distribution of total profit">${h.map((v, i) => `<i style="height:${v / mx * 100}%;background:${lo + (i + 0.5) * span / bins >= 0 ? 'var(--gain)' : 'var(--loss)'}"></i>`).join('')}</div>
+    <div class="axis"><span>${fmt(lo, true)}</span><span>${fmt(hi, true)}</span></div>`;
+}
+
+function renderDetail() {
+  const b = BOSSES.find((x) => x.id === sel), c = calc(b);
+  const tag = (r) => {
+    const m = mkt(r.d.name), t = [];
+    if (r.d.est) t.push('<span class="tag w" title="No sampled rate; placeholder guess">guess</span>');
+    if (ov(`${b.id}|${r.d.name}|v`) != null) t.push('<span class="tag">your price</span>');
+    else if (!m) t.push('<span class="tag w">no price</span>');
+    if (m?.vol != null && m.vol < 5) t.push('<span class="tag w" title="Very little trade volume on poe.ninja; price may be unreliable">thin market</span>');
+    if (m?.variants > 1) t.push(`<span class="tag" title="Cheapest of ${m.variants} variants">${m.variants} variants</span>`);
+    if (m?.change != null && Math.abs(m.change) >= 25) t.push(`<span class="tag">${m.change > 0 ? '+' : ''}${Math.round(m.change)}% 7d</span>`);
+    return t.join('');
+  };
+  const grpName = { unique: 'Guaranteed unique, one of', ring: 'Always drops', bone: 'Always drops one of', extra: 'May also drop' };
+  let last = null;
+  const rows = c.rows.map((r) => {
+    let head = '';
+    if (r.d.group !== last) { last = r.d.group; head = `<tr><th colspan="5" style="padding-top:16px">${esc(grpName[r.d.group] || r.d.group)}</th></tr>`; }
+    const m = mkt(r.d.name);
+    return head + `<tr>
+      <td>${icon(r.d.name)}<span class="uname">${esc(r.d.name)}</span>${tag(r)}</td>
+      <td class="n"><input type="number" min="0" step="0.1" data-k="${esc(b.id + '|' + r.d.name + '|p')}" value="${chance(b, r.d)}" aria-label="Chance % for ${esc(r.d.name)}"></td>
+      <td class="n"><input type="number" min="0" step="any" data-k="${esc(b.id + '|' + r.d.name + '|v')}" value="${ov(b.id + '|' + r.d.name + '|v') ?? ''}" placeholder="${m ? +m.div.toPrecision(3) : '?'}" aria-label="Price in divine for ${esc(r.d.name)}"></td>
+      <td class="n">${(r.p * 100).toFixed(1)}%</td>
+      <td class="n gold">${r.contrib == null ? '–' : fmt(r.contrib)}</td></tr>`;
+  }).join('');
+  const entry = b.entry.map((e) => {
+    const m = mkt(e.name);
+    return `<tr><td>${icon(e.name)}${e.qty > 1 ? e.qty + '× ' : ''}${esc(e.name)}${m ? '' : ov(b.id + '|' + e.name + '|v') == null ? '<span class="tag w">no price</span>' : ''}</td>
+      <td class="n"><input type="number" min="0" step="any" data-k="${esc(b.id + '|' + e.name + '|v')}" value="${ov(b.id + '|' + e.name + '|v') ?? ''}" placeholder="${m ? +m.div.toPrecision(3) : '?'}" aria-label="Price in divine for ${esc(e.name)}"></td>
+      <td class="n">${price(b, e.name) == null ? '–' : fmt(price(b, e.name) * e.qty)}</td></tr>`;
+  }).join('');
+  $('#detail').innerHTML = `
+    <div class="hero">${pic(b)}<div><h2>${esc(b.name)}</h2>
+    <p class="sub">${esc(b.mech)} pinnacle. Drop sample: ${esc(b.source)}. <a href="https://www.poe2wiki.net/wiki/${esc(b.wiki)}">Wiki page</a></p></div></div>
+    <div class="grid">
+      <div class="card">
+        <div class="scroll"><table>
+          <thead><tr><th>Drop</th><th class="n">Chance %</th><th class="n">Price (div)</th><th class="n">Per kill</th><th class="n">Value</th></tr></thead>
+          <tbody>${rows}</tbody></table></div>
+        <p class="note">Leave a price blank to use poe.ninja (shown greyed). Chances in a "one of" group are weights and get scaled to 100%.</p>
+      </div>
+      <div>
+        <div class="card">
+          <div class="status">Profit per kill</div>
+          <div class="big ${c.profit >= 0 ? 'pos' : 'neg'}">${c.costKnown ? fmt(c.profit, true) : 'Key not priced'}</div>
+          ${c.coverage < 0.6 ? '<p class="note warn">Most drops have no price yet, so the real profit is higher than this. Type prices for the missing uniques to fill the gap.</p>' : ''}
+          <div class="kv"><span>Loot value</span><b class="gold">${fmt(c.value)}</b><span>Key cost</span><b>${fmt(c.spend)}</b>
+            <span>ROI</span><b>${c.roi == null || !c.costKnown ? '–' : Math.round(c.roi * 100) + '%'}</b>
+            <span>Loot value with a price</span><b class="${c.coverage < 0.8 ? 'warn' : ''}">${Math.round(c.coverage * 100)}% of drops</b></div>
+          ${entry ? `<table><thead><tr><th>Key</th><th class="n">Price (div)</th><th class="n">Total</th></tr></thead><tbody>${entry}</tbody></table>` : ''}
+          <div class="bar">
+            <label>Other loot per kill (div)<input type="number" min="0" step="any" data-k="${b.id}|_loot" value="${ov(b.id + '|_loot') ?? ''}" placeholder="0"></label>
+            <label>Other costs per kill (div)<input type="number" min="0" step="any" data-k="${b.id}|_cost" value="${ov(b.id + '|_cost') ?? ''}" placeholder="0"></label>
+          </div>
+          <div class="bar"><button id="reset">Reset my edits for this boss</button></div>
+        </div>
+        <div class="card" style="margin-top:20px">
+          <div class="bar" style="margin-top:0;justify-content:space-between"><b>If you run it</b>
+            <label style="grid-auto-flow:column;align-items:center">kills <input id="kills" type="number" min="1" max="500" value="${store.get('kills', 10)}"></label></div>
+          <div id="sim"></div>
+          <p class="note">4,000 simulated runs using the chances and prices above.</p>
+        </div>
+      </div>
+    </div>`;
+  renderSim(b, c);
+}
+
+function render() { renderRank(); renderDetail(); }
+
+$('#rank').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-id]'); if (tr) pick(tr.dataset.id); });
+$('#rank').addEventListener('keydown', (e) => { const tr = e.target.closest('tr[data-id]'); if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(tr.dataset.id); } });
+function pick(id) { sel = id; store.set('sel', id); history.replaceState(null, '', '#' + id); render(); $('#detail').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+addEventListener('hashchange', () => { const id = location.hash.slice(1); if (BOSSES.some((b) => b.id === id)) { sel = id; render(); } });
+
+$('#detail').addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.id === 'kills') { store.set('kills', +t.value || 10); const b = BOSSES.find((x) => x.id === sel); renderSim(b, calc(b)); return; }
+  const k = t.dataset.k; if (!k) return;
+  if (t.value === '' || !Number.isFinite(+t.value)) delete over[k]; else over[k] = +t.value;
+  store.set('over', over); render();
+});
+$('#detail').addEventListener('click', (e) => {
+  if (e.target.id !== 'reset') return;
+  for (const k of Object.keys(over)) if (k.startsWith(sel + '|')) delete over[k];
+  store.set('over', over); render();
+});
+const setUnit = (u) => { unit = u; store.set('unit', u); $('#u-div').classList.toggle('on', u === 'div'); $('#u-ex').classList.toggle('on', u === 'ex'); render(); };
+$('#u-div').onclick = () => setUnit('div'); $('#u-ex').onclick = () => setUnit('ex');
+
+async function loadPrices(league) {
+  $('#status').textContent = 'Loading prices…';
+  try {
+    const r = await fetch('/api/prices?league=' + encodeURIComponent(league));
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || r.status);
+    market = j;
+    const when = new Date(j.fetchedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    $('#status').innerHTML = `<b>${Object.keys(j.prices).length}</b> prices from poe.ninja, fetched ${esc(when)}` +
+      (j.rates?.exalted ? ` · 1 div = ${Math.round(j.rates.exalted)} ex` : '') +
+      (Object.keys(j.prices).length < 50 ? ' · <span class="warn">few listings yet, prices are thin</span>' : '');
+  } catch (e) {
+    try {
+      const r = await fetch('./sample-prices.json');
+      if (r.ok) { market = await r.json(); $('#status').innerHTML = '<span class="warn">Preview: Standard league snapshot from ' + esc(new Date(market.fetchedAt).toLocaleDateString()) + ', not live prices.</span>'; render(); return; }
+    } catch {}
+    market = { prices: {}, rates: null };
+    $('#status').innerHTML = `<span class="warn">Couldn't load poe.ninja prices (${esc(e.message)}).</span> Type prices into the boss table.`;
+  }
+  if (!exRate() && unit === 'ex') setUnit('div'); else render();
+}
+
+async function loadLeagues() {
+  let leagues = [];
+  try { const r = await fetch('/api/prices?leagues=1'); if (r.ok) leagues = await r.json(); } catch {}
+  if (!Array.isArray(leagues) || !leagues.length) leagues = [{ id: 'Standard', name: 'Standard' }];
+  // Default to the newest challenge league (anything that isn't Standard or Hardcore).
+  const challenge = leagues.find((l) => !/^(Standard|Hardcore)$/i.test(l.name) && !/hardcore|ssf/i.test(l.name));
+  const saved = store.get('league', null);
+  const pickL = leagues.find((l) => l.name === saved) || challenge || leagues[0];
+  $('#league').innerHTML = leagues.map((l) => `<option ${l.name === pickL.name ? 'selected' : ''}>${esc(l.name)}</option>`).join('');
+  return pickL.name;
+}
+$('#league').onchange = (e) => { store.set('league', e.target.value); loadPrices(e.target.value); };
+$('#refresh').onclick = () => loadPrices($('#league').value);
+
+$('#datanote').textContent = DATA_NOTE + ' Bosses marked "guess" on a drop have no sampled rate.';
+setUnit(unit);
+loadLeagues().then(loadPrices);
+}
+</script>
+</body>
+</html>

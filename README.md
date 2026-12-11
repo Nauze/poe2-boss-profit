@@ -1,0 +1,29 @@
+# PoE2 boss profit
+
+Expected profit per kill for Path of Exile 2 pinnacle bosses: key cost in, unique drops out, priced live from poe.ninja. Every chance and price can be edited in the page; edits stay in the browser.
+
+## Deploy on Vercel
+
+1. Import this repo at https://vercel.com/new (framework preset: **Other**, no build command).
+2. Add an environment variable `CONTACT` with a way for poe.ninja to reach you (an email or this repo's URL). It goes in the User-Agent, which poe.ninja's API terms require.
+3. Deploy. The page is `index.html`; prices come from `api/prices.js`.
+
+## Run locally
+
+```
+npm run dev   # http://localhost:3000, needs Node 18+
+```
+
+## How it works
+
+- `api/prices.js` calls poe.ninja's public PoE2 economy endpoints (exchange overview for keys, fragments, lineage gems, Starlit Ore, idols; stash overview for uniques), converts everything to divine orbs, and returns one JSON map. Vercel's CDN caches it for 15 minutes (poe.ninja itself updates about hourly), so poe.ninja sees a handful of requests an hour no matter how many people use the site.
+- `bosses.js` holds each boss's entry key and drop table. Chances are community samples from poe2wiki.net (patches 0.4 to 0.5.5); GGG publishes no drop rates. Drops in the same `group` are "one of these"; `extra` drops roll independently. `est: true` marks placeholder guesses.
+- When a unique has several variants on poe.ninja, the cheapest is used.
+
+## Data sources and rules
+
+- poe.ninja: only the economy endpoints are allowed for third-party use; send a descriptive User-Agent, respect caching. https://poe.ninja/docs/api
+- The official trade site API is an undocumented internal endpoint and is not used (GGG's developer terms forbid it).
+- GGG's OAuth API is not used (new app registrations were closed as of Dec 2026).
+
+Fan-made tool, not affiliated with or endorsed by Grinding Gear Games.
