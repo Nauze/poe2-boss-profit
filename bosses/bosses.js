@@ -8,7 +8,7 @@
 // art:   boss portrait (poe2wiki.net); without one the page shows the key's icon.
 // est:   true when the chance is a placeholder guess, not a sampled rate.
 
-export const DATA_NOTE = 'Drop chances: poe2wiki.net community samples from patches 0.4 to 0.5.5. Not yet re-checked for 1.0.';
+export const DATA_NOTE = 'Checked against the 1.0.0 patch notes: no pinnacle boss, key or drop table changes are listed (only Crisis Fragments no longer scale with Waystones-found tablet mods; Xoph\'s Blood, The Pandemonius, Forgotten Warden and Liminal Coil were reworked, so their prices reset). Drop chances are still poe2wiki.net community samples from 0.4 to 0.5.5 until 1.0 samples exist. The Arbiter of Divinity key is an Origin Core (or an Origin Spark plus an Origin Cradle combined in the tower).';
 
 export const BOSSES = [
   {
