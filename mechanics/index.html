@@ -75,7 +75,9 @@ footer{font-size:13px;color:var(--dim)}
 .basket{font-size:13px;color:var(--dim);margin-top:4px}
 .basket summary{cursor:pointer;width:max-content}
 .basket ul{margin:6px 0 0;padding-left:18px}
-.basket li{display:flex;justify-content:space-between;gap:12px;max-width:340px}
+.basket li{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:380px;padding:2px 0}
+.basket li .ic{width:22px;height:22px}
+.ic.mono{display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:4px;font:700 13px Cinzel,Georgia,serif;color:var(--gold);background:var(--panel2)}
 .pending{border-style:dashed}
 .share{height:8px;background:var(--well,#26231f);border-radius:4px;min-width:60px}
 .share i{display:block;height:100%;border-radius:4px;background:var(--gold)}
@@ -189,23 +191,34 @@ function renderRank() {
       <td class="n gold"><b>${fmt(c.net)}</b></td>
       <td class="n">${fmt(c.net * mph)}</td>
       <td class="hide-s" style="width:16%"><div class="pbar"><i style="left:0;width:${w}%;background:${c.net >= 0 ? 'var(--gain)' : 'var(--loss)'}"></i></div></td>
-      <td class="hide-s">${c.top ? esc(c.top.r.label) + ` <span class="dimv">${Math.round(c.top.val / Math.max(c.ev, 1e-12) * 100)}%</span>` : '–'}</td>
+      <td class="hide-s">${c.top ? iconFor(c.top.r) + esc(c.top.r.label) + ` <span class="dimv">${Math.round(c.top.val / Math.max(c.ev, 1e-12) * 100)}%</span>` : '–'}</td>
       <td class="n hide-s">${fromLabel(c.from)}</td>`}</tr>`;
   }).join('');
 }
 
-function icon(r) {
-  const n = r.name || r.items.map((x) => mkt(x)).filter(Boolean).sort((a, b) => b.div - a.div)[0]?.name;
-  const src = n && mkt(n)?.img;
-  return src ? `<img class="ic" src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span class="ic none"></span>';
+// Every item gets its own icon: poe.ninja's (GGG CDN) first, then the poe2wiki.net file of the same name,
+// and if both fail a lettered tile so the row never looks empty.
+const WIKI_ICON = (n) => 'https://www.poe2wiki.net/wiki/Special:FilePath/' + encodeURIComponent(n.replace(/ /g, '_') + '_inventory_icon.png');
+const mono = (n) => n.replace(/^(The|Omen of( the)?|Refined|Ancient|Liquid|Preserved|Gnawed) /g, '').replace(/^(The|the) /, '')[0] || '?';
+function ic(n) {
+  const src = mkt(n)?.img || WIKI_ICON(n);
+  return `<img class="ic" src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-n="${esc(n)}" title="${esc(n)}">`;
 }
-document.addEventListener('error', (e) => { if (e.target.matches?.('img.ic')) e.target.remove(); }, true);
+// A basket shows the icon of its most valuable item.
+const iconFor = (r) => ic(r.name || [...r.items].sort((a, b) => (mkt(b)?.div ?? -1) - (mkt(a)?.div ?? -1))[0]);
+document.addEventListener('error', (e) => {
+  const t = e.target;
+  if (!t.matches?.('img.ic')) return;
+  const wiki = WIKI_ICON(t.dataset.n);
+  if (t.src !== wiki && !t.dataset.tried) { t.dataset.tried = 1; t.src = wiki; return; }
+  const sp = document.createElement('span'); sp.className = 'ic mono'; sp.textContent = mono(t.dataset.n); sp.title = t.dataset.n; t.replaceWith(sp);
+}, true);
 
 function basketList(r) {
   if (!r.items) return '';
   const rows = r.items.map((n) => ({ n, v: mkt(n)?.div })).sort((a, b) => (b.v ?? -1) - (a.v ?? -1));
   return `<details class="basket"><summary>${r.pick ? 'Best of' : 'Average of'} ${r.items.length} items</summary><ul>${rows.map((x) =>
-    `<li><span>${esc(x.n)}</span><span>${x.v == null ? 'no price' : fmt(x.v)}</span></li>`).join('')}</ul></details>`;
+    `<li><span>${ic(x.n)}${esc(x.n)}</span><span>${x.v == null ? 'no price' : fmt(x.v)}</span></li>`).join('')}</ul></details>`;
 }
 
 function tributeCard() {
@@ -216,7 +229,7 @@ function tributeCard() {
   return `<div class="card" style="margin-top:28px"><h3>Best use of tribute</h3>
     <p class="note" style="margin-top:0">Value per 1,000 tribute, using each favour's cost range from the wiki (middle of the range). Buy from the top of this list when it's offered.</p>
     <div class="scroll"><table><thead><tr><th>Favour</th><th class="n">Tier</th><th class="n">Tribute</th><th class="n">Price</th><th class="n">Per 1k tribute</th></tr></thead><tbody>
-    ${rows.map((t) => `<tr><td>${esc(t.name)}</td><td class="n">${t.tier}</td><td class="n">${t.cost[0] === t.cost[1] ? t.cost[0].toLocaleString() : t.cost[0].toLocaleString() + '–' + t.cost[1].toLocaleString()}</td>
+    ${rows.map((t) => `<tr><td>${ic(t.name)}${esc(t.name)}</td><td class="n">${t.tier}</td><td class="n">${t.cost[0] === t.cost[1] ? t.cost[0].toLocaleString() : t.cost[0].toLocaleString() + '–' + t.cost[1].toLocaleString()}</td>
       <td class="n">${fmt(t.v)}</td><td class="n gold">${fmt(t.per)}</td></tr>`).join('')}
     </tbody></table></div></div>`;
 }
@@ -243,14 +256,14 @@ function renderDetail() {
     const share = val == null || c.ev <= 0 ? 0 : val / c.ev * 100;
     const base = basePrice(r);
     return `<tr>
-      <td class="lbl">${icon(r)}<span class="uname">${esc(r.label)}</span>${tags.join('')}
+      <td class="lbl">${iconFor(r)}<span class="uname">${esc(r.label)}</span>${tags.join('')}
         ${r.note ? `<div class="basket">${esc(r.note)}</div>` : ''}${basketList(r)}</td>
       <td class="n"><input type="number" min="0" step="any" data-k="${esc(m.id + '|' + r.label + '|n')}" value="${ov(m.id + '|' + r.label + '|n') ?? ''}" placeholder="${r.perMap}" aria-label="Amount per map for ${esc(r.label)}" ${a.from === 'runs' ? 'disabled title="Set by your run log"' : ''}></td>
       <td class="n"><input type="number" min="0" step="any" data-k="${esc(m.id + '|' + r.label + '|v')}" value="${ov(m.id + '|' + r.label + '|v') ?? ''}" placeholder="${base == null ? '?' : +base.toPrecision(3)}" aria-label="Price in divine for ${esc(r.label)}"></td>
       <td class="n gold">${fmt(val)}</td>
       <td style="width:12%"><div class="share"><i style="width:${share}%"></i></div></td></tr>`;
   }).join('');
-  const logRows = m.rewards.map((r) => `<tr><td>${esc(r.label)}</td><td class="n"><input type="number" min="0" step="1" data-log="${esc(r.label)}" value="${log.got?.[r.label] ?? ''}" aria-label="How many ${esc(r.label)} you got"></td>
+  const logRows = m.rewards.map((r) => `<tr><td>${iconFor(r)}${esc(r.label)}</td><td class="n"><input type="number" min="0" step="1" data-log="${esc(r.label)}" value="${log.got?.[r.label] ?? ''}" aria-label="How many ${esc(r.label)} you got"></td>
     <td class="n">${log.maps > 0 && log.got?.[r.label] != null ? (log.got[r.label] / log.maps).toPrecision(3) : '–'}</td></tr>`).join('');
   $('#detail').innerHTML = `
     <h2><span class="mk" style="background:${COLORS[m.id]}"></span>${esc(m.name)}</h2>
