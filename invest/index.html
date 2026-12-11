@@ -138,15 +138,37 @@ function chips() {
   $('#cats').innerHTML = cats.map((c) => `<button data-c="${esc(c)}" aria-pressed="${c === cat}">${c === 'all' ? 'All' : esc(NAMES[c] || c)}</button>`).join('');
 }
 
+// History comes one category per request (each is cached a month), merged here onto one day axis.
+let loadSeq = 0;
 async function load() {
-  $('#status').textContent = "Loading last league's price history… the first load can take half a minute.";
+  const seq = ++loadSeq, league = $('#lg').value, q = 'league=' + encodeURIComponent(league);
+  $('#status').textContent = "Loading last league's price history… the first load can take a minute.";
+  hist = null;
   try {
-    const r = await fetch('/api/history?league=' + encodeURIComponent($('#lg').value));
-    const j = await r.json();
-    if (!r.ok) throw new Error(j.error || r.status);
-    hist = j; if (!hist.items.some((i) => i.cat === cat)) cat = 'all';
-    chips(); render();
-  } catch (e) { hist = null; $('#status').textContent = `Couldn't load price history (${e.message}). Try again in a minute.`; }
+    const r = await fetch('/api/history?' + q); const meta = await r.json();
+    if (!r.ok) throw new Error(meta.error || r.status);
+    const parts = [], failed = [];
+    let next = 0;
+    const worker = async () => { while (next < meta.types.length) { const t = meta.types[next++];
+      try { const x = await fetch(`/api/history?${q}&type=${t}`); const j = await x.json(); if (!x.ok) throw 0; parts.push(j); } catch { failed.push(t); }
+      if (seq !== loadSeq) return;
+      hist = merge(league, parts); if (!hist.items.some((i) => i.cat === cat)) cat = 'all'; chips(); render();
+      $('#status').textContent = `Loaded ${parts.length} of ${meta.types.length} categories…`; } };
+    await Promise.all([worker(), worker(), worker()]);
+    if (seq !== loadSeq) return;
+    if (!parts.length) throw new Error('no categories loaded');
+    hist = merge(league, parts); chips(); render();
+    if (failed.length) $('#status').textContent += ` (${failed.join(', ')} didn't load; reload the page to retry)`;
+  } catch (e) { if (seq === loadSeq) { hist = null; render(); $('#status').textContent = `Couldn't load price history (${e.message}). Try again in a minute.`; } }
+}
+function merge(league, parts) {
+  const DAY = 86400000, ok = parts.filter((p) => p.start && p.items?.length);
+  if (!ok.length) return { league, start: null, days: 0, items: [] };
+  const t0 = Math.min(...ok.map((p) => Date.parse(p.start)));
+  const days = Math.max(...ok.map((p) => Math.round((Date.parse(p.start) - t0) / DAY) + p.days));
+  const items = ok.flatMap((p) => { const off = Math.round((Date.parse(p.start) - t0) / DAY);
+    return p.items.map((it) => ({ ...it, s: [...Array(off).fill(null), ...it.s, ...Array(days - off - it.s.length).fill(it.s[it.s.length - 1] ?? null)], v: [...Array(off).fill(0), ...it.v, ...Array(days - off - it.v.length).fill(0)] })); });
+  return { league, start: new Date(t0).toISOString().slice(0, 10), days, items };
 }
 function loadLive() { Site.prices().then((j) => { live = j.prices || {}; render(); }).catch(() => {}); }
 
