@@ -154,7 +154,9 @@ async function load() {
       if (seq !== loadSeq) return;
       hist = merge(league, parts); if (!hist.items.some((i) => i.cat === cat)) cat = 'all'; chips(); render();
       $('#status').textContent = `Loaded ${parts.length} of ${meta.types.length} categories…`; } };
-    await Promise.all([worker(), worker(), worker()]);
+    await worker(); // one category at a time: poe.ninja rate-limits bursts
+    // Retry what poe.ninja throttled, once, after a pause.
+    if (failed.length && seq === loadSeq) { meta.types = failed.splice(0); next = 0; await new Promise((r) => setTimeout(r, 20000)); if (seq === loadSeq) await worker(); }
     if (seq !== loadSeq) return;
     if (!parts.length) throw new Error('no categories loaded');
     hist = merge(league, parts); chips(); render();
