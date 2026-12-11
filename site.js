@@ -37,6 +37,7 @@
   const listeners = [];
   const unitListeners = [];
   const cache = {};
+  const FALLBACK_LEAGUE = 'Forbidden Rites'; // last finished league; its final prices stand in until poe.ninja prices a new league
   // Item art: the current league's prices carry icons; /api/icons fills in everything else poe.ninja has seen.
   let iconMap = {}, iconsP = null, livePrices = {};
   // Plain glyphs for base items with no single art (a "Gold Amulet" base, "a quarterstaff"...).
@@ -92,8 +93,11 @@
     // Normalized poe.ninja prices for the current league: {rates, prices:{lowercased name: {name, div, img, vol, change}}, fetchedAt}
     prices(league = Site.league) {
       if (!cache[league]) {
-        cache[league] = fetch('/api/prices?league=' + encodeURIComponent(league))
-          .then((r) => r.json().then((j) => { if (!r.ok) throw new Error(j.error || r.status); if (j.rates) Site.rates = j.rates; if (j.prices) Object.assign(livePrices, j.prices); return j; }))
+        const get = (lg) => fetch('/api/prices?league=' + encodeURIComponent(lg)).then((r) => r.json().then((j) => { if (!r.ok) throw new Error(j.error || r.status); return j; }));
+        cache[league] = get(league)
+          // A league poe.ninja hasn't priced yet (first hours of a new league): use last league's final prices, marked.
+          .then((j) => (j.count || league === FALLBACK_LEAGUE ? j : get(FALLBACK_LEAGUE).then((f) => (f.count ? { ...f, fallbackFor: league } : j)).catch(() => j)))
+          .then((j) => { if (j.rates) Site.rates = j.rates; if (j.prices) Object.assign(livePrices, j.prices); return j; })
           .catch((e) => { delete cache[league]; throw e; });
       }
       return cache[league];
@@ -125,7 +129,7 @@
     if (!Array.isArray(leagues) || !leagues.length) leagues = [{ name: 'Standard' }];
     Site.leagues = leagues.map((l) => l.name);
     // Default to the newest challenge league (anything that isn't Standard, Hardcore or SSF).
-    const challenge = Site.leagues.find((n) => !/^(Standard|Hardcore)$/i.test(n) && !/hardcore|ssf/i.test(n));
+    const challenge = Site.leagues.find((n) => !/^(Standard|Hardcore)$/i.test(n) && !/hardcore|ssf|^hc |early access/i.test(n));
     if (!Site.leagues.includes(Site.league)) Site.league = challenge || Site.leagues[0];
     return Site.league;
   }
@@ -159,7 +163,14 @@
   function showRate() {
     const px = document.getElementById('site-px');
     if (!px) return;
-    Site.prices().then((p) => { px.textContent = p.rates?.chaos ? `1 div = ${+p.rates.chaos.toFixed(2)} c = ${Math.round(p.rates.exalted)} ex` : ''; }).catch(() => { px.textContent = ''; });
+    Site.prices().then((p) => {
+      px.textContent = p.rates?.chaos ? `1 div = ${+p.rates.chaos.toFixed(2)} c = ${Math.round(p.rates.exalted)} ex` : '';
+      let note = document.getElementById('site-fallback');
+      if (p.fallbackFor) {
+        if (!note) { note = document.createElement('div'); note.id = 'site-fallback'; note.className = 'site-note'; document.querySelector('header.topbar')?.after(note); }
+        note.textContent = `poe.ninja has no prices for ${p.fallbackFor} yet (a new league takes a few hours to fill in). Showing ${p.league}'s final prices until then.`;
+      } else note?.remove();
+    }).catch(() => { px.textContent = ''; });
   }
   // Shrink text that still overflows its box after wrapping (big numbers, nowrap labels, long names).
   const FIT = '.fit,[data-fit],.kpi b,.stat b,.pick b,.roi,.card h3,.tag,h1,h2,h3,button,.topbar .brand';

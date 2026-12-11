@@ -59,9 +59,10 @@
       const head = [g.s > 1 ? `<div class="pt-prop">Stack Size: <b>${g.s}</b></div>` : '', g.r ? `<div class="pt-prop">Requires Level <b>${g.r}</b></div>` : '', g.l ? `<div class="pt-prop">Limit: <b>${kwHtml(g.l)}</b></div>` : '', g.t?.length ? `<div class="pt-prop">${esc(g.t.join(', '))}</div>` : ''].join('');
       const html = `<div class="pt ${kind}"><div class="pt-head"><div class="pt-name">${esc(g.n)}</div></div><div class="pt-body">
         <div class="pt-class">${esc(CLASS[g.c] || g.c)}</div>${head}${head ? sep : ''}
-        ${g.d ? `<div class="pt-desc">${kwHtml(g.d)}</div>` : ''}${aug}${g.u ? sep + `<div class="pt-dir">${kwHtml(g.u)}</div>` : ''}
+        ${g.d ? `<div class="pt-desc">${kwHtml(g.d)}</div>` : ''}${aug}${g.x?.length ? sep + g.x.map((t) => `<div class="pt-mod">${kwHtml(t)}</div>`).join('') : ''}
+        ${g.u ? sep + `<div class="pt-dir">${kwHtml(g.u)}</div>` : ''}${g.f ? sep + `<div class="pt-flavour">${esc(g.f)}</div>` : ''}
         ${priceLine}</div></div>`;
-      return { html, texts: [g.d || '', g.u || '', g.l || '', ...(g.a || []).flatMap((a) => [a[1], a[2]])] };
+      return { html, texts: [g.d || '', g.u || '', g.l || '', ...(g.x || []), ...(g.a || []).flatMap((a) => [a[1], a[2]])] };
     }
     return { html: `<div class="pt plain"><div class="pt-head"><div class="pt-name">${esc(name)}</div></div><div class="pt-body"><div class="pt-dir">No game text for this item yet.</div>${priceLine}</div></div>`, texts: [] };
   }

@@ -69,3 +69,5 @@ html .tag{white-space:normal;max-width:100%}
 .pt-kwterm{color:#e0cfa0}
 .pt-kwdef{color:#b8b8b8;font-size:13px}
 .pt-close{position:sticky;top:0;float:right;min-height:0;padding:0 8px;background:none;border:0;color:#c8c8c8;font-size:20px;line-height:1.2;cursor:pointer}
+
+.site-note{margin:0;padding:8px max(4vw,16px);background:var(--panel2);border-bottom:1px solid var(--line);color:var(--gold);font-size:14px}

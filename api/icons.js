@@ -4,9 +4,9 @@
 import { NINJA, fetchJson, loadIcons } from '../lib/ninja.js';
 
 const UA = `poe2-boss-ev/1.0 (contact: ${process.env.CONTACT || 'set the CONTACT env var on Vercel'})`;
-const LEAGUES = ['Forbidden Rites', 'Standard'];
+const LEAGUES = ['Forbidden Rites', 'Early Access'];
 // Plus the running challenge league, so items new in it get their art once they are listed.
-const current = async () => { try { return (await fetchJson(`${NINJA}/leagues`, UA)).map((l) => l.name).filter((n) => !LEAGUES.includes(n) && !/hardcore|ssf/i.test(n)).slice(0, 1); } catch { return []; } };
+const current = async () => { try { return (await fetchJson(`${NINJA}/leagues`, UA)).map((l) => l.name).filter((n) => !LEAGUES.includes(n) && !/^(Standard|Hardcore)$/i.test(n) && !/hardcore|ssf|^hc /i.test(n)).slice(0, 1); } catch { return []; } };
 
 export default async function handler(req, res) {
   try {

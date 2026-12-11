@@ -66,3 +66,16 @@ test('collectUniques keeps tooltip text, first league wins, marks optional mods'
   assert.deepEqual(m['morior invictus'].m, ['+5 to [Spirit]', '~+1 per Socket']);
   assert.equal(m['morior invictus'].f, 'a\nb');
 });
+
+import { unitInfo } from '../lib/ninja.js';
+test('1.0 leagues price in exalted: convert to divine', () => {
+  const core = { primary: 'exalted', rates: { divine: 0.004, chaos: 0.04 } };
+  assert.deepEqual(unitInfo(core), { f: 0.004, rates: { exalted: 250, chaos: 10 } });
+  const p = parseExchange({ core, lines: [{ id: 'a', primaryValue: 500 }], items: [{ id: 'a', name: 'Omen', image: 'https://assets.poe.ninja/x.webp' }] }, 'Ritual');
+  assert.equal(p.items[0].div, 2);
+  assert.equal(p.items[0].img, 'https://assets.poe.ninja/x.webp');
+  assert.deepEqual(p.rates, { exalted: 250, chaos: 10 });
+  assert.equal(parseExchange({ core: { primary: 'exalted', rates: {} }, lines: [{ id: 'a', primaryValue: 1 }] }, 'X').items.length, 0);
+  const s = parseStash({ core, lines: [{ name: 'U', primaryValue: 1000 }] }, 'UniqueArmours');
+  assert.equal(s[0].div, 4);
+});

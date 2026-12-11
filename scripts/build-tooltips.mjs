@@ -5,6 +5,7 @@
 // Re-run after each game patch (the export repo updates a few days after GGG patches).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import vm from 'node:vm';
 
 const dir = process.argv[2];
 if (!dir) { console.error('usage: node scripts/build-tooltips.mjs <repoe poe2 data dir>'); process.exit(1); }
@@ -47,6 +48,19 @@ for (const g of Object.values(read('skill_gems.json'))) {
   if (!t) continue;
   items[name.toLowerCase()] = { n: name, c: g.is_lineage ? 'Lineage Support Gem' : 'Support Gem', d: t, ...(g.tags?.length && { t: g.tags.filter((x) => x !== 'support') }) };
 }
+
+// Lineage gems: the lineage module's fuller text (data/lineage.json from this export, plus
+// lineage/details-extra.js for gems new in a patch the export doesn't have yet). Gems removed from the game are skipped.
+const root = new URL('..', import.meta.url);
+const lineage = (() => { try { return JSON.parse(readFileSync(new URL('data/lineage.json', root), 'utf8')).gems; } catch { return {}; } })();
+const extra = (() => { try { const ctx = { window: {} }; vm.runInNewContext(readFileSync(new URL('lineage/details-extra.js', root), 'utf8'), ctx); return ctx.window.LINEAGE_EXTRA || {}; } catch { return {}; } })();
+const live = (() => { try { const ctx = { window: {} }; vm.runInNewContext(readFileSync(new URL('lineage/gems.js', root), 'utf8'), ctx); return new Set((ctx.window.LINEAGE || []).map((g) => (Array.isArray(g) ? g[0] : g.name).toLowerCase())); } catch { return null; } })();
+for (const [k, g] of Object.entries({ ...lineage, ...extra })) {
+  if (live?.size && !live.has(k)) { delete items[k]; continue; }
+  items[k] = { n: g.n, c: 'Lineage Support Gem', ...(g.text && { d: g.text }), ...(g.support?.length && { x: g.support }), ...(g.tags?.length && { t: g.tags }), ...(g.flavour && { f: g.flavour }) };
+}
+
+if (live?.size) for (const [k, v] of Object.entries(items)) if (v.c === 'Lineage Support Gem' && !live.has(k)) delete items[k];
 
 const version = (() => { try { return readFileSync(join(dir, '..', 'version.txt'), 'utf8').trim(); } catch { return process.env.REPOE_VERSION || 'unknown'; } })();
 writeFileSync(new URL('../data/tooltips.json', import.meta.url), JSON.stringify({ version, keywords, items }));

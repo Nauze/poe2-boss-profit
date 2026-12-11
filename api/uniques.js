@@ -5,7 +5,7 @@ import { NINJA, fetchJson, loadUniques } from '../lib/ninja.js';
 
 const UA = `poe2-boss-ev/1.0 (contact: ${process.env.CONTACT || 'set the CONTACT env var on Vercel'})`;
 const FALLBACK = ['Forbidden Rites'];
-const current = async () => { try { return (await fetchJson(`${NINJA}/leagues`, UA)).map((l) => l.name).filter((n) => !/^(Standard|Hardcore)$/i.test(n) && !/hardcore|ssf/i.test(n) && !FALLBACK.includes(n)).slice(0, 1); } catch { return []; } };
+const current = async () => { try { return (await fetchJson(`${NINJA}/leagues`, UA)).map((l) => l.name).filter((n) => !/^(Standard|Hardcore)$/i.test(n) && !/hardcore|ssf|^hc |early access/i.test(n) && !FALLBACK.includes(n)).slice(0, 1); } catch { return []; } };
 
 export default async function handler(req, res) {
   try {
