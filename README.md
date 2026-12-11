@@ -1,12 +1,18 @@
-# PoE2 boss profit
+# PoE2 Profit Tools
 
-Expected profit per kill for Path of Exile 2 pinnacle bosses: key cost in, unique drops out, priced live from poe.ninja. Every chance and price can be edited in the page; edits stay in the browser.
+Path of Exile 2 money-making modules, priced live from poe.ninja:
+
+- `/` home: module list and market movers (biggest 7-day price changes).
+- `/bosses/` pinnacle boss profit: key cost in, unique drops out, editable chances and prices, run simulator.
+- `/craft/` craft planner: meta rare gear, craft flowcharts, expected cost from live currency prices, sell-price check via the official trade site (opened by you; nothing calls the trade API).
+
+Every page loads `/site.css` (theme colour tokens, four themes) and `/site.js` (top bar, shared league picker, cached price loader `Site.prices()`). A new module is a folder with an `index.html` that includes those two files, plus a line in `MODULES` in `site.js`.
 
 ## Deploy on Vercel
 
 1. Import this repo at https://vercel.com/new (framework preset: **Other**, no build command).
 2. Add an environment variable `CONTACT` with a way for poe.ninja to reach you (an email or this repo's URL). It goes in the User-Agent, which poe.ninja's API terms require.
-3. Deploy. The page is `index.html`; prices come from `api/prices.js`.
+3. Deploy. Prices come from `api/prices.js`. Every push to `main` redeploys.
 
 ## Run locally
 
@@ -18,7 +24,7 @@ npm test      # parser tests
 ## How it works
 
 - `api/prices.js` calls poe.ninja's public PoE2 economy endpoints (exchange overview for keys, fragments, lineage gems, Starlit Ore, idols; stash overview for uniques), converts everything to divine orbs, and returns one JSON map. Vercel's CDN caches it for 15 minutes (poe.ninja itself updates about hourly), so poe.ninja sees a handful of requests an hour no matter how many people use the site.
-- `bosses.js` holds each boss's entry key and drop table. Chances are community samples from poe2wiki.net (patches 0.4 to 0.5.5); GGG publishes no drop rates. Drops in the same `group` are "one of these"; `extra` drops roll independently. `est: true` marks placeholder guesses.
+- `bosses/bosses.js` holds each boss's entry key and drop table. Chances are community samples from poe2wiki.net (patches 0.4 to 0.5.5); GGG publishes no drop rates. Drops in the same `group` are "one of these"; `extra` drops roll independently. `est: true` marks placeholder guesses.
 - When a unique has several variants on poe.ninja, the cheapest is used.
 
 ## Data sources and rules
