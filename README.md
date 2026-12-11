@@ -4,6 +4,7 @@ Path of Exile 2 money-making modules, priced live from poe.ninja:
 
 - `/` home: module list and market movers (biggest 7-day price changes).
 - `/bosses/` pinnacle boss profit: key cost in, unique drops out, editable chances and prices, run simulator.
+- `/rolls/` map and tablet rolls: waystone and tablet mods that sell, guide price ranges (sourced, marked guesses), live craft cost and unique tablet prices, prefilled trade searches.
 - `/craft/` craft planner: meta rare gear, craft flowcharts, expected cost from live currency prices, sell-price check via the official trade site (opened by you; nothing calls the trade API).
 
 Every page loads `/site.css` (theme colour tokens, four themes) and `/site.js` (top bar, shared league picker, cached price loader `Site.prices()`). A new module is a folder with an `index.html` that includes those two files, plus a line in `MODULES` in `site.js`.
