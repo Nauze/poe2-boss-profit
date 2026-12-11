@@ -120,9 +120,9 @@ function render() {
   const all = rows();
   const key = { roi: (r) => r.roi, buy: (r) => r.buy, sell: (r) => r.sell, now: (r) => r.now ?? -1 }[sortBy];
   all.sort((a, b) => key(b) - key(a));
-  $('#picks').innerHTML = all.slice(0, 4).map((r) => `<div class="pick">${img(r.it)}<b>${esc(r.it.name)}</b><span class="roi">${pct(r.roi)}</span></div>`).join('');
+  $('#picks').innerHTML = all.slice(0, 4).map((r) => `<div class="pick">${img(r.it)}<b data-item="${esc(r.it.name)}">${esc(r.it.name)}</b><span class="roi">${pct(r.roi)}</span></div>`).join('');
   $('#rows').innerHTML = all.slice(0, shown).map((r) => `<tr>
-      <td><div class="it">${img(r.it)}<div>${esc(r.it.name)}<div class="cat">${esc(NAMES[r.it.cat] || r.it.cat)} · ~${Math.round(r.vol)} div/day traded early</div></div></div></td>
+      <td><div class="it">${img(r.it)}<div><span data-item="${esc(r.it.name)}">${esc(r.it.name)}</span><div class="cat">${esc(NAMES[r.it.cat] || r.it.cat)} · ~${Math.round(r.vol)} div/day traded early</div></div></div></td>
       <td class="n">${Site.fmt(r.buy)}</td>
       <td class="n">${Site.fmt(r.sell)}${$('#sell').value === 'peak' ? `<div class="cat">day ${r.si + 1}</div>` : ''}</td>
       <td class="n ${r.roi >= 0 ? 'pos' : 'neg'}"><b>${pct(r.roi)}</b></td>

@@ -236,7 +236,7 @@ function renderDetail() {
     if (r.d.group !== last) { last = r.d.group; head = `<tr><th colspan="5" style="padding-top:16px">${esc(grpName[r.d.group] || r.d.group)}</th></tr>`; }
     const m = mkt(r.d.name);
     return head + `<tr>
-      <td>${icon(r.d.name)}<span class="uname">${esc(r.d.name)}</span>${tag(r)}</td>
+      <td>${icon(r.d.name)}<span class="uname" data-item="${esc(r.d.name)}">${esc(r.d.name)}</span>${tag(r)}</td>
       <td class="n"><input type="number" min="0" step="0.1" data-k="${esc(b.id + '|' + r.d.name + '|p')}" value="${chance(b, r.d)}" aria-label="Chance % for ${esc(r.d.name)}"></td>
       <td class="n"><input type="number" min="0" step="any" data-k="${esc(b.id + '|' + r.d.name + '|v')}" value="${uval(ov(b.id + '|' + r.d.name + '|v'))}" placeholder="${uph(m)}" aria-label="Price for ${esc(r.d.name)}"></td>
       <td class="n">${(r.p * 100).toFixed(1)}%</td>
@@ -244,7 +244,7 @@ function renderDetail() {
   }).join('');
   const entry = b.entry.map((e) => {
     const m = mkt(e.name);
-    return `<tr><td>${icon(e.name, 'key')}${e.qty > 1 ? e.qty + '× ' : ''}${esc(e.name)}${m ? '' : ov(b.id + '|' + e.name + '|v') == null ? '<span class="tag w">no price</span>' : ''}</td>
+    return `<tr><td>${icon(e.name, 'key')}${e.qty > 1 ? e.qty + '× ' : ''}<span data-item="${esc(e.name)}">${esc(e.name)}</span>${m ? '' : ov(b.id + '|' + e.name + '|v') == null ? '<span class="tag w">no price</span>' : ''}</td>
       <td class="n"><input type="number" min="0" step="any" data-k="${esc(b.id + '|' + e.name + '|v')}" value="${uval(ov(b.id + '|' + e.name + '|v'))}" placeholder="${uph(m)}" aria-label="Price for ${esc(e.name)}"></td>
       <td class="n">${price(b, e.name) == null ? '–' : fmt(price(b, e.name) * e.qty)}</td></tr>`;
   }).join('');

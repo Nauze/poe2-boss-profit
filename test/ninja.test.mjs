@@ -53,3 +53,16 @@ test('collectIcons maps names to CDN icons, first source wins', () => {
   assert.equal(m['unlisted orb'], 'https://web.poecdn.com/gen/image/y.png');
   assert.equal(m['morior invictus'], 'https://web.poecdn.com/m.png');
 });
+
+import { collectUniques } from '../lib/ninja.js';
+test('collectUniques keeps tooltip text, first league wins, marks optional mods', () => {
+  const m = {};
+  collectUniques(m, { lines: [{ name: 'Morior Invictus', baseType: 'Grand Regalia', category: 'Body Armour', flavourText: 'a\r\nb',
+    propertyModifiers: [{ text: '[Armour]: 5' }], requirementModifiers: [{ text: 'Level: 65' }],
+    explicitModifiers: [{ text: '+5 to [Spirit]', optional: false }, { text: '+1 per Socket', optional: true }] }] }, 'New');
+  collectUniques(m, { lines: [{ name: 'Morior Invictus', baseType: 'Old' }] }, 'Old');
+  assert.equal(m['morior invictus'].b, 'Grand Regalia');
+  assert.equal(m['morior invictus'].L, 'New');
+  assert.deepEqual(m['morior invictus'].m, ['+5 to [Spirit]', '~+1 per Socket']);
+  assert.equal(m['morior invictus'].f, 'a\nb');
+});

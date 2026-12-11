@@ -105,12 +105,15 @@
       if (!iconsP) iconsP = fetch('/api/icons').then((r) => (r.ok ? r.json() : {})).then((j) => (iconMap = j.icons || {})).catch(() => iconMap);
       return iconsP;
     },
+    // Live poe.ninja price (divine) for an item, if the current league's prices have loaded.
+    priceOf(name) { return livePrices[String(name || '').toLowerCase()]?.div ?? null; },
     iconUrl(name) { const k = String(name || '').toLowerCase(); return livePrices[k]?.img || iconMap[k] || null; },
     ico(name, { cls = '', slot, url } = {}) {
       const src = url || Site.iconUrl(name);
-      if (src) return `<img class="site-ic ${cls}" src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-mono="${esc(mono(name))}">`;
+      if (src) return `<img class="site-ic ${cls}" src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-mono="${esc(mono(name))}"${name ? ` data-item="${esc(name)}"` : ''}>`;
       const svg = slot && (SLOTS[String(slot).toLowerCase()] || SLOTS.item);
-      return svg ? `<span class="site-ic slot ${cls}" aria-hidden="true">${svg}</span>` : `<span class="site-ic mono ${cls}" aria-hidden="true">${esc(mono(name))}</span>`;
+      const di = name ? ` data-item="${esc(name)}"` : '';
+      return svg ? `<span class="site-ic slot ${cls}" aria-hidden="true"${di}>${svg}</span>` : `<span class="site-ic mono ${cls}" aria-hidden="true"${di}>${esc(mono(name))}</span>`;
     },
     refresh() { delete cache[Site.league]; listeners.forEach((fn) => fn(Site.league)); },
   };
@@ -127,6 +130,8 @@
     return Site.league;
   }
   Site.ready = loadLeagues();
+  // In-game style hover tooltips for items (any element with data-item="Name").
+  const tt = document.createElement('script'); tt.src = '/tooltip.js'; tt.defer = true; document.head.append(tt);
   Site.icons();
 
   function bar() {

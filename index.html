@@ -75,7 +75,7 @@ footer{font-size:13px;color:var(--mute)}
 const esc = Site.esc;
 function row(p) {
   return `<div class="row">${Site.ico(p.name, { url: p.img })}
-    <span>${esc(p.name)}</span><span class="n">${Site.fmt(p.div)}</span><span class="n ${p.change >= 0 ? 'up' : 'down'}">${p.change > 0 ? '+' : ''}${Math.round(p.change)}%</span></div>`;
+    <span data-item="${esc(p.name)}">${esc(p.name)}</span><span class="n">${Site.fmt(p.div)}</span><span class="n ${p.change >= 0 ? 'up' : 'down'}">${p.change > 0 ? '+' : ''}${Math.round(p.change)}%</span></div>`;
 }
 async function movers() {
   try {

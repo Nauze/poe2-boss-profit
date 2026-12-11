@@ -141,7 +141,7 @@ function fmt2(v, u) {
 const modSearch = (m) => m.replace(/\(.*?\)/g, '').replace(/[#%+\d–-]+/g, ' ').replace(/\s+/g, ' ').trim();
 const mkt = (name) => market.prices[name.toLowerCase()] || null;
 // Icon <img>; hides itself if the image fails so a broken link never shows.
-const ico = (src, cls = 'ic') => (src ? `<img class="${cls}" src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">` : '');
+const ico = (src, cls = 'ic', name) => (src ? `<img class="${cls}" src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()"${name ? ` data-item="${esc(name)}"` : ''}>` : '');
 const curIcon = (n) => mkt(n)?.img || Site.iconUrl?.(n) || CURRENCY_ICONS[n.toLowerCase()] || null;
 
 function cost(r) {
@@ -210,11 +210,11 @@ function render() {
         <label class="mine"><span>I saw it on trade for</span><span class="row"><input type="number" min="0" step="any" inputmode="decimal" data-mine="${r.id}" value="${checked[r.id] ? +(checked[r.id].div * (rate(unit) || 1)).toPrecision(4) : ''}" placeholder="price"><span class="u">${rate(unit) ? { div: 'div', ex: 'ex', chaos: 'c' }[unit] : 'div'}</span></span></label>
         <div class="kv">
           ${f ? `<span>${ico(f.img)}${r.fragments} Crisis Fragments</span><b>${fmt(f.total)}</b>` : ''}
-          ${c ? `<span>Craft cost / try <span class="coins">${r.cost.map(([n]) => ico(curIcon(n))).join('')}</span></span><b>${c.missing.length === r.cost.length ? '–' : fmt(c.div)}${c.missing.length ? ' *' : ''}</b>` : ''}
+          ${c ? `<span>Craft cost / try <span class="coins">${r.cost.map(([n]) => ico(curIcon(n), 'ic', n)).join('')}</span></span><b>${c.missing.length === r.cost.length ? '–' : fmt(c.div)}${c.missing.length ? ' *' : ''}</b>` : ''}
           ${margin != null ? `<span>Margin if it hits</span><b class="${margin >= 0 ? 'pos' : 'neg'}">${margin >= 0 ? '+' : ''}${fmt(margin)}</b>` : ''}
         </div>
       </div>
-      ${c ? `<details><summary>Craft steps${c.missing.length ? ` · * no poe.ninja price yet for ${esc(c.missing.join(', '))}` : ''}</summary><p class="fine">${r.cost.map(([n, q]) => `${ico(curIcon(n))}${q}× ${esc(n)} (${mkt(n) ? fmt(mkt(n).div) : 'no price'})`).join(' · ')}</p><p class="fine">${esc(r.costNote || '')}</p></details>` : ''}
+      ${c ? `<details><summary>Craft steps${c.missing.length ? ` · * no poe.ninja price yet for ${esc(c.missing.join(', '))}` : ''}</summary><p class="fine">${r.cost.map(([n, q]) => `${ico(curIcon(n), 'ic', n)}${q}× ${esc(n)} (${mkt(n) ? fmt(mkt(n).div) : 'no price'})`).join(' · ')}</p><p class="fine">${esc(r.costNote || '')}</p></details>` : ''}
       <div class="acts">
         <a class="btn" href="${esc(tradeUrl(r))}" target="_blank" rel="noopener">Trade search ↗</a>
         ${r.stash ? `<code>${esc(r.stash)}</code><button class="sm" data-copy="${esc(r.stash)}">Copy stash search</button>` : ''}
@@ -225,7 +225,7 @@ function render() {
 
   const tabs = Object.values(market.prices).filter((p) => p.src === 'UniqueTablets').sort((a, b) => b.div - a.div);
   $('#uniques').innerHTML = tabs.length
-    ? `<table><thead><tr><th>Tablet</th><th class="n">Price</th><th class="n">7-day change</th></tr></thead><tbody>${tabs.map((p) => `<tr><td>${ico(p.img || Site.iconUrl?.(p.name) || UNIQUE_TABLET_ICONS[p.name.toLowerCase()], 'uimg')}<span class="uname">${esc(p.name)}</span></td><td class="n">${fmt(p.div)}</td><td class="n ${p.change > 0 ? 'pos' : p.change < 0 ? 'neg' : ''}">${p.change == null ? '–' : (p.change > 0 ? '+' : '') + p.change.toFixed(0) + '%'}</td></tr>`).join('')}</tbody></table>`
+    ? `<table><thead><tr><th>Tablet</th><th class="n">Price</th><th class="n">7-day change</th></tr></thead><tbody>${tabs.map((p) => `<tr><td>${ico(p.img || Site.iconUrl?.(p.name) || UNIQUE_TABLET_ICONS[p.name.toLowerCase()], 'uimg', p.name)}<span class="uname" data-item="${esc(p.name)}">${esc(p.name)}</span></td><td class="n">${fmt(p.div)}</td><td class="n ${p.change > 0 ? 'pos' : p.change < 0 ? 'neg' : ''}">${p.change == null ? '–' : (p.change > 0 ? '+' : '') + p.change.toFixed(0) + '%'}</td></tr>`).join('')}</tbody></table>`
     : '<p class="fine">No unique tablet prices from poe.ninja for this league yet. New leagues take a few hours to fill in.</p>';
 }
 
