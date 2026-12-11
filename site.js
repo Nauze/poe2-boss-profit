@@ -5,6 +5,7 @@
   const MODULES = [
     { href: '/bosses/', label: 'Boss profit' },
     { href: '/craft/', label: 'Craft planner' },
+    { href: '/lineage/', label: 'Lineage gems' },
   ];
   const SKINS = [['lilac', 'Lilac night'], ['dusk', 'Dusk'], ['amethyst', 'Amethyst'], ['lavender', 'Lavender (light)']];
   const get = (k, d) => { try { const v = localStorage.getItem('site:' + k); return v == null ? d : v; } catch { return d; } };

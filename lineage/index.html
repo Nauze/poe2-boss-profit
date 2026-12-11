@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lineage gems · PoE2 Profit Tools</title>
+<meta name="claude:search" content="Every Path of Exile 2 lineage support gem ranked by its poe.ninja price, with where it drops (any map, a specific boss, Abyss troves) and the conditions that raise the odds. Filter by source, search by name, switch between chaos, exalted and divine.">
+<link rel="stylesheet" href="/site.css">
+<script src="/site.js"></script>
+<script src="./gems.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a hunter's price list; terse, numeric, every unsure source labelled.
+   PICTURE: the ranked gem table with value bars; the "best sources" list beside it answers "where should I farm".
+   LAYOUT: controls strip, then table (left) and sources + tips (right); stacks under 1000px. */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Cinzel,Georgia,serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,42px);color:var(--gold)}h2{font-size:20px;color:var(--gold)}
+.band{padding:22px max(4vw,16px) 8px;max-width:1320px;margin:0 auto}
+.sub{color:var(--mute);margin:8px 0 0;max-width:75ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin-top:16px}
+.bar label{display:grid;gap:2px;font-size:13px;color:var(--mute)}
+input,select,button{font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 10px;min-height:40px}
+button{cursor:pointer}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:var(--panel)}
+.seg button[aria-pressed=true]{background:var(--panel2);color:var(--rare);box-shadow:inset 0 -2px 0 var(--gold)}
+:focus-visible{outline:2px solid var(--rare);outline-offset:2px}
+#status{font-size:14px;color:var(--mute);margin-top:10px}.warn{color:var(--uniq)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:20px;padding:10px max(4vw,16px) 40px;max-width:1320px;margin:0 auto}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid color-mix(in srgb,var(--line) 55%,transparent);vertical-align:top}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rk{color:var(--mute);width:2.5em}
+.gem{display:flex;gap:8px;align-items:center;font-weight:600;color:var(--ink)}
+.gem img{width:28px;height:28px;flex:none}
+.val{position:relative}.val b{color:var(--rare)}
+.val i{position:absolute;right:8px;bottom:3px;height:3px;background:var(--gold);opacity:.55;border-radius:2px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-size:13px;padding:1px 8px;border:1px solid var(--line);border-radius:99px;background:var(--panel2);color:var(--ink);min-height:0;cursor:pointer}
+.chip.global{color:var(--good)}.chip.abyss{color:var(--magic)}
+.chip:hover{border-color:var(--gold)}
+.unk{font-size:13px;color:var(--uniq)}.unk small{display:block;color:var(--mute)}
+.up{color:var(--good)}.down{color:var(--bad)}.mute{color:var(--mute)}
+#sources{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
+#sources button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:left;background:transparent;border-color:transparent;padding:6px 8px}
+#sources button:hover,#sources button[aria-pressed=true]{background:var(--panel2);border-color:var(--line)}
+#sources span{font-size:13px;color:var(--mute);grid-column:1/-1}
+#sources b{color:var(--rare);font-variant-numeric:tabular-nums}
+.tips dt{font-weight:600;color:var(--gold);margin-top:10px}.tips dd{margin:2px 0 0;color:var(--mute);font-size:14px}
+aside{display:grid;gap:20px;align-content:start}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+@media(max-width:640px){.hide-s{display:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Lineage gems</h1>
+  <p class="sub">Every lineage support gem, most valuable first, with where it drops. Click a source to see only its gems. Prices come from poe.ninja's currency exchange for the league you pick at the top.</p>
+  <div class="bar">
+    <label>Search <input id="q" type="search" placeholder="Gem or boss name" autocomplete="off"></label>
+    <label>Drops from <select id="kind">
+      <option value="">Everything</option>
+      <option value="global">Any map (global)</option>
+      <option value="boss">A specific boss</option>
+      <option value="abyss">Abyss troves</option>
+      <option value="unknown">Source not known yet</option>
+    </select></label>
+    <div><div style="font-size:13px;color:var(--mute)">Price in</div>
+      <div class="seg" role="group" aria-label="Price unit">
+        <button data-u="chaos">Chaos</button><button data-u="ex">Exalted</button><button data-u="div">Divine</button>
+      </div></div>
+    <button id="clear" hidden>Clear source filter</button>
+    <button id="refresh">Refresh prices</button>
+  </div>
+  <div id="status">Loading prices…</div>
+</header>
+<main>
+  <section class="box" aria-labelledby="t-h">
+    <h2 id="t-h">Gems by value</h2>
+    <table>
+      <thead><tr><th class="rk">#</th><th>Gem</th><th>Where it drops</th><th class="n">Value</th><th class="n hide-s">7 days</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="note" id="datanote"></p>
+  </section>
+  <aside>
+    <section class="box" aria-labelledby="s-h">
+      <h2 id="s-h">Best sources</h2>
+      <p class="note" style="margin-top:4px">Ranked by the most valuable gem each source can drop. "Any map" gems are spread over a large pool, so any single one is rare.</p>
+      <ul id="sources"></ul>
+    </section>
+    <section class="box tips" aria-labelledby="c-h">
+      <h2 id="c-h">Conditions that raise your odds</h2>
+      <dl id="tips"></dl>
+    </section>
+  </aside>
+</main>
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const esc = Site.esc;
+const UNIT_KEY = 'site:unit';
+let unit = (() => { try { return localStorage.getItem(UNIT_KEY) || 'chaos'; } catch { return 'chaos'; } })();
+let market = { prices: {}, rates: null };
+let pick = null; // a source name chosen from a chip or the sources list
+
+const GEMS = window.LINEAGE;
+const kindOf = (src) => src === 'Global' ? 'global' : /Abyssal Troves/.test(src) ? 'abyss' : 'boss';
+const kinds = (g) => g.from.length ? new Set(g.from.map(kindOf)) : new Set(['unknown']);
+const priceOf = (g) => {
+  const p = market.prices[g.name.toLowerCase()];
+  return p && (p.src === 'LineageSupportGems' || !p.src) ? p : null;
+};
+
+// Prices are stored in divine; rates are "per divine".
+function rate() {
+  if (unit === 'div') return 1;
+  const r = market.rates && market.rates[unit === 'ex' ? 'exalted' : 'chaos'];
+  return r || null;
+}
+function fmt(div) {
+  if (div == null || !Number.isFinite(div)) return '–';
+  const r = rate();
+  const u = r ? unit : 'div';
+  const v = div * (r || 1);
+  const a = Math.abs(v);
+  const s = a >= 1000 ? Math.round(v).toLocaleString() : a >= 100 ? v.toFixed(0) : a >= 10 ? v.toFixed(1) : a >= 1 ? v.toFixed(2) : v.toFixed(3);
+  return s + ' ' + { chaos: 'c', ex: 'ex', div: 'div' }[u];
+}
+
+function setUnit(u) {
+  unit = u;
+  try { localStorage.setItem(UNIT_KEY, u); } catch {}
+  document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.u === u)));
+  render();
+}
+
+function chips(g) {
+  if (!g.from.length) {
+    return `<div class="unk">Not published yet${g.hint ? `<small>Guess: ${esc(g.hint)}</small>` : ''}</div>`;
+  }
+  return `<div class="chips">${g.from.map((s) => {
+    const k = kindOf(s);
+    return `<button class="chip ${k}" data-src="${esc(s)}" title="Show only ${esc(s)}">${k === 'global' ? 'Any map' : esc(s)}</button>`;
+  }).join('')}</div>`;
+}
+
+function visible() {
+  const q = $('#q').value.trim().toLowerCase();
+  const k = $('#kind').value;
+  return GEMS.filter((g) =>
+    (!q || g.name.toLowerCase().includes(q) || g.from.some((s) => s.toLowerCase().includes(q)) || (g.hint || '').toLowerCase().includes(q)) &&
+    (!k || kinds(g).has(k)) &&
+    (!pick || g.from.includes(pick)));
+}
+
+function render() {
+  const list = visible().map((g) => ({ g, p: priceOf(g) }))
+    .sort((a, b) => (b.p?.div ?? -1) - (a.p?.div ?? -1) || a.g.name.localeCompare(b.g.name));
+  const top = Math.max(...list.map((x) => x.p?.div || 0), 0) || 1;
+  $('#rows').innerHTML = list.map(({ g, p }, i) => `<tr>
+    <td class="rk">${p ? i + 1 : ''}</td>
+    <td><span class="gem">${p?.img ? `<img src="${esc(p.img)}" alt="" loading="lazy">` : ''}${esc(g.name)}</span></td>
+    <td>${chips(g)}</td>
+    <td class="n val">${p ? `<b>${fmt(p.div)}</b><i style="width:${Math.max(4, (p.div / top) * 80).toFixed(0)}%"></i>` : '<span class="mute">no price</span>'}</td>
+    <td class="n hide-s">${p?.change == null ? '<span class="mute">–</span>' : `<span class="${p.change >= 0 ? 'up' : 'down'}">${p.change > 0 ? '+' : ''}${p.change.toFixed(0)}%</span>`}</td>
+  </tr>`).join('') || '<tr><td colspan="5" class="mute">No gems match.</td></tr>';
+  $('#clear').hidden = !pick;
+  $('#clear').textContent = pick ? `Clear: ${pick}` : '';
+  renderSources();
+}
+
+function renderSources() {
+  const by = {};
+  for (const g of GEMS) for (const s of g.from) (by[s] ||= []).push(g);
+  const rows = Object.entries(by).map(([s, gems]) => {
+    const vals = gems.map((g) => priceOf(g)?.div).filter((v) => v != null);
+    return { s, n: gems.length, best: vals.length ? Math.max(...vals) : null, bestGem: gems.find((g) => priceOf(g)?.div === Math.max(...vals))?.name };
+  }).sort((a, b) => (b.best ?? -1) - (a.best ?? -1) || a.s.localeCompare(b.s));
+  $('#sources').innerHTML = rows.map((r) => `<li><button data-src="${esc(r.s)}" aria-pressed="${r.s === pick}">
+    ${esc(r.s === 'Global' ? 'Any map (global pool)' : r.s)}<b>${r.best == null ? '–' : fmt(r.best)}</b>
+    <span>${r.n} gem${r.n > 1 ? 's' : ''}${r.bestGem ? ` · best: ${esc(r.bestGem)}` : ''}</span></button></li>`).join('');
+}
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-src]');
+  if (!b) return;
+  pick = pick === b.dataset.src ? null : b.dataset.src;
+  render();
+  if (pick) $('#t-h').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+$('#clear').onclick = () => { pick = null; render(); };
+$('#q').oninput = render;
+$('#kind').onchange = render;
+document.querySelectorAll('.seg button').forEach((b) => { b.onclick = () => setUnit(b.dataset.u); });
+
+async function loadPrices() {
+  $('#status').textContent = 'Loading prices…';
+  try {
+    market = await Site.prices();
+    const n = GEMS.filter(priceOf).length;
+    const when = new Date(market.fetchedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    $('#status').innerHTML = `<b>${n}</b> of ${GEMS.length} gems priced for ${esc(market.league)} on poe.ninja, fetched ${esc(when)}.` +
+      (n < 15 ? ' <span class="warn">Few gems are traded yet, so many show no price.</span>' : '') +
+      (!rate() ? ' <span class="warn">No exchange rate yet, showing divine.</span>' : '');
+  } catch (e) {
+    market = { prices: {}, rates: null };
+    $('#status').innerHTML = `<span class="warn">Couldn't load poe.ninja prices (${esc(e.message)}).</span> Drop sources still show below.`;
+  }
+  render();
+}
+
+$('#tips').innerHTML = window.LINEAGE_TIPS.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('');
+$('#datanote').innerHTML = `Drop sources from <a href="https://poe2db.tw/us/Lineage_Supports" style="color:var(--rare)">poe2db</a>, checked ${esc(window.LINEAGE_CHECKED)}. ` +
+  `${GEMS.filter((g) => !g.from.length).length} gems, mostly new in 1.0, have no published source yet; lines marked "Guess" are ours, not confirmed. The community has not published drop rates, so this ranks by price, not by profit per hour.`;
+Site.onLeague(loadPrices);
+$('#refresh').onclick = () => Site.refresh();
+setUnit(unit);
+Site.ready.then(loadPrices);
+}
+</script>
+</body>
+</html>
