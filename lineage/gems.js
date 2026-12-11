@@ -7,7 +7,6 @@ window.LINEAGE_CHECKED = '2026-12-11';
 window.LINEAGE_ART = {
   "Oisín's Oath": "WalkeroftheWilds",
   "Vilenta's Propulsion": "LineageVilenta",
-  "Brutus' Brain": "LineageMeatshield",
   "Atalui's Bloodletting": "LineageLifetap",
   "Einhar's Beastrite": "LineageEinhar",
   "Ahn's Citadel": "LineageAhnChisel",
@@ -97,9 +96,10 @@ window.LINEAGE_ART = {
   "Zarokh's Revolt": "ZarokhsRevolt"
 
 };
-// The 12 lineage supports added in 1.0.0 (patch notes, "Added the following new Lineage Support Gems").
+// The 12 lineage supports added in 1.0.0 (patch notes, "Added the following new Lineage Support Gems"),
+// plus Sin's Lament, added in the Dec 10 1.0 update.
 // Value = the name in the early translated patch notes when it differs, so search finds either.
-// 1.0.0 removed no lineage supports. Dreamer's Knell is in the game files but not in the patch notes, so it is left out.
+// 1.0.0 made Brutus' Brain no longer obtainable, so it is left out. Dreamer's Knell is in the game files but not in the patch notes, so it is left out.
 window.LINEAGE_NEW = {
   "Darktongue's Reproach": "Blacktongue's Edict",
   "Greatwolf's Bane": null,
@@ -112,12 +112,35 @@ window.LINEAGE_NEW = {
   "Sevira's Malice": null,
   "Silas' Hunger": "Silas's Hunger",
   "Solerai's Spite": "Sori's Wrath",
-  "Viridi's Lead": "Verdant Guidance"
+  "Viridi's Lead": "Verdant Guidance",
+  "Sin's Lament": null
+};
+// Changes to existing lineage supports in 1.0.0 (patch notes, paraphrased). The full stats panel shows these
+// above the numbers, because the game-data export it reads is still from before 1.0.
+window.LINEAGE_CHANGES = {
+  "Ailith's Chimes": ['Now grants a Power Charge when Combo is expended, instead of 25% Surpassing Chance per Combo expended.'],
+  "Amanamu's Tithe": ['Reworked: grants an Abyssal Monster Modifier for 20 seconds when you Cull an enemy with Supported Skills (was a 50% chance when a Supported Minion dies).', 'Maximum modifiers gained this way is now 1 (was 3).', 'Level requirement is now 65 (was 25).'],
+  "Atziri's Allure": ['No longer gives Supported Skills 20% less Curse Effect.'],
+  "Bhatair's Vengeance": ['Can now support Skills you use or Trigger, not only Skills you use directly.'],
+  "Catha's Brilliance": ['One summary of the patch notes lists it as no longer obtainable. Not confirmed yet.'],
+  "Eonyr's Thunder": ['Voltaic Fulmination now has no Cooldown and no longer scales with gem level.', "Deals Lightning damage equal to 15% of the Corpse's maximum Life (was 5–14%).", 'Explosion radius is 2 metres (was 1.5–2.1).', 'The explosion cannot contribute to Electrocution buildup.'],
+  "Garukhan's Resolve": ['Now belongs to the Combo Finisher family: Supported Skills require 12 Combo to use.'],
+  "Medved's Felling": ['Reworked: Supported Skills cost 1% of maximum Life per 5 Rage, gain 20% of maximum Rage on Melee Hit, and have 5% increased Attack Speed per 5 Rage.'],
+  "Morgana's Tempest": ['No longer makes Supported Skills deal 35% less Damage.'],
+  "Olroth's Conviction": ['Supported Skills now cost +500 Runic Ward (was extra Runic Ward cost equal to 100% of Life and Mana costs).'],
+  "Rakiata's Flow": ['Now only supports Empowered Spells or Attacks (was any Skill that Hits).'],
+  "Ratha's Assault": ['No longer in the Rapid Attacks category, so it can be combined with Rapid Attacks supports.', 'Lost its 10% increased Attack Speed.'],
+  "Styrn's Mountain": ['Now 25% more Stun Threshold against Heavy Stuns (was 50%).'],
+  "Tasalio's Rhythm": ['15% more Damage per stack (was 10%).', 'Perfect Timing window 50% shorter per stack (was 30%).', 'Maximum 3 stacks (was 5).'],
+  "Uhtred's Constellation": ['Can no longer support Triggered gems.', 'Cost multiplier is now 150% (was 100%).'],
+  "Uhtred's Rite": ['20% more Damage if you used a Life Flask in the past 8 seconds (no longer needs an active Flask effect).', '20% increased Mana Cost Efficiency if you used a Mana Flask in the past 8 seconds.'],
+  "Uul-Netol's Embrace": ['Breaks Armour equal to 5% of Chaos Damage dealt by Supported Skills (was 20%).'],
+  "Vorana's Siege": ['25% more Damage with Hits against Isolated targets (was 20%).'],
+  "Xibaqua's Rending": ["Base Fire damage is 10% of the Corpse's maximum Life (was 6%).", 'Explosion radius is 2 metres (was 1.5).'],
 };
 window.LINEAGE = [
   ["Oisín's Oath", ['Global']],
   ["Vilenta's Propulsion", ['Global']],
-  ["Brutus' Brain", ['Global']],
   ["Atalui's Bloodletting", ['Maztli, Flesh-Shaper', 'Ytzara, Blood Oracle']],
   ["Einhar's Beastrite", ['Avelyne, the Withered Rose', 'Varloch, the Ashen Lord']],
   ["Ahn's Citadel", ['Global']],
@@ -206,7 +229,7 @@ window.LINEAGE = [
   ["Bhatair's Vengeance", ['Global']],
   ["Zarokh's Revolt", ['Zarokh, the Temporal']],
 ].map(([name, from, hint]) => ({ name, from, hint: hint || null, art: window.LINEAGE_ART[name] || null,
-  isNew: name in window.LINEAGE_NEW, aka: window.LINEAGE_NEW[name] || null }));
+  isNew: name in window.LINEAGE_NEW, aka: window.LINEAGE_NEW[name] || null, changes: window.LINEAGE_CHANGES[name] || null }));
 
 // Ways to raise your odds, as poe2db states them.
 window.LINEAGE_TIPS = [
