@@ -12,8 +12,10 @@ export default async function handler(req, res) {
   if (!ALLOWED.includes(league)) return res.status(400).json({ error: 'unknown league', allowed: ALLOWED });
   try {
     const data = await loadHistory(league, UA);
-    if (!data.items.length) throw new Error('no history returned');
-    res.setHeader('Cache-Control', 's-maxage=2592000, stale-while-revalidate=2592000');
+    if (!data.items.length) throw new Error('no history returned: ' + (data.errors || []).join('; '));
+    // A complete result is cached for a month; a partial one (poe.ninja throttled us) only for an hour.
+    const partial = data.errorCount > 0;
+    res.setHeader('Cache-Control', partial ? 's-maxage=3600' : 's-maxage=2592000, stale-while-revalidate=2592000');
     return res.status(200).json(data);
   } catch (e) {
     res.setHeader('Cache-Control', 'no-store');
