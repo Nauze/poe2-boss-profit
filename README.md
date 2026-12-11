@@ -12,6 +12,7 @@ Expected profit per kill for Path of Exile 2 pinnacle bosses: key cost in, uniqu
 
 ```
 npm run dev   # http://localhost:3000, needs Node 18+
+npm test      # parser tests
 ```
 
 ## How it works

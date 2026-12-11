@@ -4,6 +4,11 @@
   "private": true,
   "type": "module",
   "description": "Path of Exile 2 pinnacle boss profit calculator with poe.ninja prices",
-  "engines": { "node": ">=18" },
-  "scripts": { "dev": "node dev-server.js" }
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "node dev-server.js",
+    "test": "node --test"
+  }
 }
