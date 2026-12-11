@@ -4,41 +4,79 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>League investments · PoE2 Profit Tools</title>
-<meta name="description" content="Which Path of Exile 2 currency, fragments and league items gained the most between early league and later, based on last league's poe.ninja price history.">
+<meta name="description" content="Which Path of Exile 2 currency, fragments and league items rose or fell in the last two leagues, lined up by league day against the running league, from poe.ninja's price history.">
 <link rel="stylesheet" href="/site.css">
 <script src="/site.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a trader's ledger: what you buy on day 2, what it was worth on day 30.
-   IDEA: last league's price curves laid side by side, so the pattern shows before this league repeats it.
-   PICTURE: the ranked table of sparklines with buy and sell days marked.
-   COLOUR and TYPE: shared theme tokens; Cinzel titles, Inter numbers.
-   LAYOUT: title and controls, top pick strip, ranked table. */
+/* VOICE: a trader's ledger: what you buy on day 2, what it was worth on day 30, twice over.
+   IDEA: the last two leagues' price curves laid on the same league-day axis as the running one, so a repeat pattern shows.
+   PICTURE: a "did it rise both times?" scatter beside one item's three curves; the ranked table below.
+   COLOUR: shared theme tokens; three league hues validated for these surfaces (dataviz validator, all pairs, dark + light).
+   LAYOUT: title and controls, legend, two chart cards, ranked table. */
 *{box-sizing:border-box;min-width:0}
 body{margin:0;font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+/* League hues: A = newest finished league, B = the one before, C = the running league. */
+html[data-skin]{--lgA:#00a888;--lgB:#9887ef;--lgC:#e76624}
+html[data-skin=lavender]{--lgA:#00b894;--lgB:#6a4ce2;--lgC:#f47230}
 h1,h2{font-family:Cinzel,Georgia,serif;line-height:1.08;margin:0;text-wrap:balance}
-h1{font-size:clamp(28px,4vw,44px);color:var(--gold)}h2{font-size:22px}
+h1{font-size:clamp(28px,4vw,44px);color:var(--gold)}h2{font-size:20px}
 .wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
-.sub{color:var(--mute);max-width:70ch;margin:8px 0 0}
+.sub{color:var(--mute);max-width:75ch;margin:8px 0 0}
 .ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin-top:18px}
 label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
 select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:44px}
-input[type=search]{min-width:220px}
+input[type=search]{min-width:200px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.chips button{font:inherit;font-size:14px;color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer}
-.chips button[aria-pressed=true]{color:var(--ink);background:var(--panel2);border-color:var(--gold)}
+.chips button,.seg button{font:inherit;font-size:14px;color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer}
+.chips button[aria-pressed=true],.seg button[aria-pressed=true]{color:var(--ink);background:var(--panel2);border-color:var(--gold)}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin-top:20px}
-.pick{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:36px minmax(0,1fr);gap:4px 10px;align-items:center}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px;font-size:14px;color:var(--ink)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend small{color:var(--mute)}
+.key{display:inline-block;width:18px;height:0;border-top:3px solid;border-radius:2px;flex:none}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none;vertical-align:middle}
+.status{font-size:14px;color:var(--mute);margin-top:10px}
+.charts{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;margin-top:16px}
+@media(max-width:900px){.charts{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px 12px}
+.card h2{display:flex;gap:10px;align-items:center}
+.card h2 .site-ic{width:36px;height:36px}
+.card .hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 12px;align-items:center}
+.seg{display:flex;gap:4px}
+.plot{position:relative;margin-top:8px;touch-action:pan-y}
+.plot svg{display:block;width:100%;overflow:visible}
+.plot text{font:12px Inter,system-ui,sans-serif;fill:var(--mute)}
+.plot .lbl{fill:var(--ink);font-weight:600}
+.tip{position:absolute;z-index:5;pointer-events:none;background:var(--well);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.45;box-shadow:0 6px 20px rgb(0 0 0/.35);max-width:260px;font-variant-numeric:tabular-nums}
+.tip b{display:block;margin-bottom:2px}
+.tip .r{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.tip .r span:first-child{display:inline-flex;gap:6px;align-items:center}
+.mini{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px;font-variant-numeric:tabular-nums}
+.mini td,.mini th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right}
+.mini td:first-child,.mini th:first-child{text-align:left}
+.mini th{font-weight:500;color:var(--mute);font-size:12px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin-top:16px}
+.pick{font:inherit;text-align:left;color:var(--ink);cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:36px minmax(0,1fr);gap:2px 10px;align-items:center}
+.pick[aria-pressed=true]{border-color:var(--gold)}
 .pick .site-ic{width:36px;height:36px;grid-row:span 2}
-.pick b{font-size:15px}.pick .roi{font:700 22px Cinzel,Georgia,serif;color:var(--good)}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:18px}
-th{font-size:13px;font-weight:500;color:var(--mute);text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
-th button{all:unset;cursor:pointer}th button:focus-visible{outline:2px solid var(--gold)}
-td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.pick b{font-size:15px}.pick .roi{font:700 20px Cinzel,Georgia,serif;color:var(--good)}
+.pick .roi small{font:12px Inter,system-ui,sans-serif;color:var(--mute)}
+table.list{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:18px}
+.list th{font-size:13px;font-weight:500;color:var(--mute);text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:bottom}
+.list th button{all:unset;cursor:pointer;display:inline-flex;gap:6px;align-items:center}.list th button:focus-visible{outline:2px solid var(--gold)}
+.list td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.list tr[aria-selected=true] td{background:var(--panel2)}
 .n{text-align:right;white-space:nowrap}
+.list th.n{white-space:normal}
+.list th{overflow-wrap:normal;hyphens:manual}
+.list td:first-child{min-width:170px}
+.list th.n button{justify-content:flex-end}
 .it{display:flex;gap:10px;align-items:center}.it .site-ic{width:30px;height:30px}
+.it button{all:unset;cursor:pointer;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.it button:focus-visible{outline:2px solid var(--gold)}
 .cat{font-size:12px;color:var(--mute)}
 .pos{color:var(--good)}.neg{color:var(--bad)}
 svg.sp{width:150px;height:34px;display:block}
@@ -47,146 +85,404 @@ svg.sp{width:150px;height:34px;display:block}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
 .more{margin-top:14px;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 16px;min-height:44px;cursor:pointer}
 .scroll{overflow-x:auto}
-.status{font-size:14px;color:var(--mute);margin-top:16px}
-@media(max-width:700px){.hide-s{display:none}svg.sp{width:90px}td,th{padding:7px 4px}table{font-size:14px}}
+.empty{color:var(--mute);font-size:14px;padding:40px 8px;text-align:center}
+@media(max-width:700px){.hide-s{display:none}svg.sp{width:90px}.list td,.list th{padding:7px 4px}table.list{font-size:14px}.list td:first-child{min-width:150px}.mini{font-size:13px}.mini td,.mini th{padding:5px 3px}}
 </style>
 </head>
 <body>
 <main class="wrap">
   <h1>Buy early, sell later</h1>
-  <p class="sub">What last league's items cost in the first days versus later, from poe.ninja's daily price history. Items that climbed then are candidates to buy now while the new economy is cheap. Past leagues don't guarantee the next one, so treat this as a shortlist.</p>
+  <p class="sub">How every item's price rose or fell in the last two leagues, lined up by league day against the league you're playing now. Items that climbed in both are the strongest candidates to buy while the new economy is cheap. Past leagues don't guarantee the next one, so treat this as a shortlist.</p>
   <div class="ctl">
-    <label>Past league<select id="lg"><option>Forbidden Rites</option><option>Runes of Aldur</option></select></label>
     <label>Buy on day<select id="buy"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="5">5</option><option value="7">7</option></select></label>
     <label>Sell on day<select id="sell"><option value="7">7</option><option value="14">14</option><option value="21">21</option><option value="30" selected>30</option><option value="45">45</option><option value="60">60</option><option value="peak">At its peak</option></select></label>
+    <label>Rank by<select id="rank"><option value="both" selected>Both leagues (average)</option><option value="worst">Worse of the two</option><option value="A">Last league only</option><option value="B">League before only</option></select></label>
     <label>Min. daily trade volume<select id="vol"><option value="0">Any</option><option value="5">5 div</option><option value="20" selected>20 div</option><option value="100">100 div</option></select></label>
     <label>Search<input id="q" type="search" placeholder="e.g. omen, essence, splinter" autocomplete="off"></label>
   </div>
   <div class="chips" id="cats" role="group" aria-label="Categories"></div>
-  <p class="status" id="status">Loading last league's price history… the first load can take half a minute.</p>
+  <div class="legend" id="legend" aria-label="Leagues compared"></div>
+  <p class="status" id="status" role="status">Loading price history…</p>
+
+  <div class="charts">
+    <section class="card" aria-labelledby="sc-h">
+      <h2 id="sc-h">Did it rise both times?</h2>
+      <p class="hint" id="sc-hint">Each dot is an item: its gain last league across, the league before up. Top right rose in both. Click a dot to see its curves.</p>
+      <div class="plot" id="scatter"></div>
+    </section>
+    <section class="card" aria-labelledby="ln-h">
+      <div class="head">
+        <h2 id="ln-h">Pick an item</h2>
+        <div class="seg" role="group" aria-label="Chart shows">
+          <button data-m="pct" aria-pressed="true">Change since buy day</button>
+          <button data-m="price" aria-pressed="false">Price</button>
+        </div>
+      </div>
+      <p class="hint" id="ln-hint"></p>
+      <div class="plot" id="line" tabindex="0" aria-label="Price by league day. Use the arrow keys to read each day."></div>
+      <table class="mini" id="mini"></table>
+    </section>
+  </div>
+
   <div class="picks" id="picks"></div>
-  <div class="scroll"><table>
-    <thead><tr>
-      <th>Item</th>
-      <th class="n"><button data-s="buy">Buy price</button></th>
-      <th class="n"><button data-s="sell">Sell price</button></th>
-      <th class="n"><button data-s="roi">Gain ▾</button></th>
-      <th class="hide-s">Whole league</th>
-      <th class="n hide-s"><button data-s="now">Now</button></th>
-    </tr></thead>
+  <div class="scroll"><table class="list">
+    <thead><tr id="thead"></tr></thead>
     <tbody id="rows"></tbody>
   </table></div>
   <button class="more" id="more" hidden>Show more</button>
-  <p class="note">Gains are in divine orbs, so they ignore the divine itself getting dearer in exalted and chaos during a league. "Now" is the current price in the league picked in the top bar; a green tag means it's below last league's buy-day price. Data: poe.ninja exchange history (currency, fragments, essences, omens, abyss, breach, delirium, expedition, lineage gems, Verisium, idols, runes, soul cores).</p>
+  <p class="note">Gains are measured in divine orbs, so they ignore the divine itself getting dearer during a league; prices shown in chaos or exalted use today's rates. League days count from the first day poe.ninja has prices. "Both" is the average of the two leagues' gains (geometric, so +100% and -50% make 0%). "This league" is the change from your buy day to today, once the running league reaches it. "Now" is the current price in the league picked in the top bar; a green tag means it's below the past leagues' buy-day price. Data: poe.ninja exchange history (currency, fragments, essences, omens, abyss, breach, delirium, expedition, lineage gems, Verisium, idols, runes, soul cores), refreshed every 12 hours for the running league.</p>
 </main>
 
-<script>
-{
+<script type="module">
+import { mergeParts, gain, geoMean, earlyVol, indexTo, ticks, pct } from './compare.js';
 const $ = (s) => document.querySelector(s);
 const esc = Site.esc;
 const store = { get(k, d) { try { const v = localStorage.getItem('inv:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem('inv:' + k, JSON.stringify(v)); } catch {} } };
 const NAMES = { LineageSupportGems: 'Lineage gems', SoulCores: 'Soul cores', Verisium: 'Verisium' };
-let hist = null, live = {}, cat = store.get('cat', 'all'), sortBy = 'roi', shown = 60;
-for (const id of ['buy', 'sell', 'vol']) { const v = store.get(id, null); if (v != null) $('#' + id).value = v; }
+const COL = { A: 'var(--lgA)', B: 'var(--lgB)', C: 'var(--lgC)' };
+let PAST = ['Forbidden Rites', 'Runes of Aldur'], TYPES = [];
+let cur = null;                       // the running league (top bar), or null for Standard/Hardcore or a past league
+const parts = {};                     // league -> [category responses]
+let data = {};                        // league -> merged {start, days, items}
+let byName = new Map();               // item name -> {name, cat, img, A, B, C: {s, v}}
+let live = {}, cat = store.get('cat', 'all'), sortBy = null, shown = 60, sel = store.get('sel', null), mode = store.get('mode', 'pct');
+const loading = { done: 0, total: 0, failed: [] };
+for (const id of ['buy', 'sell', 'vol', 'rank']) { const v = store.get(id, null); if (v != null && [...$('#' + id).options].some((o) => o.value === v)) $('#' + id).value = v; }
+const lgName = (k) => (k === 'A' ? PAST[0] : k === 'B' ? PAST[1] : cur || 'This league');
 
+// ---- data ----
+function rebuild() {
+  const m = new Map();
+  const keys = { [PAST[0]]: 'A', [PAST[1]]: 'B' }; if (cur) keys[cur] = 'C';
+  for (const [league, k] of Object.entries(keys)) {
+    data[league] = mergeParts(parts[league] || []);
+    for (const it of data[league].items) {
+      const key = it.name.toLowerCase();
+      const e = m.get(key) || { name: it.name, cat: it.cat, img: it.img };
+      e.img = e.img || it.img; e[k] = { s: it.s, v: it.v };
+      m.set(key, e);
+    }
+  }
+  byName = m;
+}
+function settings() { return { b: +$('#buy').value - 1, sell: $('#sell').value === 'peak' ? 'peak' : +$('#sell').value - 1 }; }
+function rowOf(it, b, sell) {
+  const gA = it.A ? gain(it.A.s, b, sell) : null, gB = it.B ? gain(it.B.s, b, sell) : null;
+  const rs = [gA?.ratio, gB?.ratio].filter((x) => x != null);
+  const vols = [it.A, it.B].filter(Boolean).map((x) => earlyVol(x.v));
+  const both = geoMean(rs), worst = rs.length ? Math.min(...rs) : null;
+  let curNow = null, curDay = 0;
+  if (it.C) { curDay = it.C.s.length; const base = it.C.s[b], last = it.C.s[curDay - 1]; if (curDay - 1 > b && base > 0 && last > 0) curNow = last / base; }
+  const buys = [gA?.buy, gB?.buy].filter((x) => x != null);
+  const now = live[it.name.toLowerCase()]?.div ?? null;
+  return { it, gA, gB, both, worst, vol: vols.length ? vols.reduce((a, x) => a + x, 0) / vols.length : 0, curNow, curDay, now, pastBuy: geoMean(buys) };
+}
 function rows() {
-  if (!hist) return [];
-  const b = +$('#buy').value - 1, sv = $('#sell').value, minVol = +$('#vol').value, q = $('#q').value.trim().toLowerCase();
-  return hist.items.map((it) => {
-    const buy = it.s[b];
-    let si = sv === 'peak' ? -1 : Math.min(+sv - 1, it.s.length - 1);
-    if (sv === 'peak') { let m = -1; for (let d = b + 1; d < it.s.length; d++) if (it.s[d] != null && (m < 0 || it.s[d] > it.s[m])) m = d; si = m; }
-    const sell = si >= 0 ? it.s[si] : null;
-    const early = it.v.slice(0, 14); const vol = early.reduce((a, x) => a + x, 0) / Math.max(1, early.length);
-    const now = live[it.name.toLowerCase()]?.div ?? null;
-    return { it, buy, sell, si, vol, now, roi: buy && sell ? sell / buy - 1 : null };
-  }).filter((r) => r.roi != null && r.vol >= minVol && (cat === 'all' || r.it.cat === cat) && (!q || r.it.name.toLowerCase().includes(q)));
+  const { b, sell } = settings(), minVol = +$('#vol').value, q = $('#q').value.trim().toLowerCase(), rank = $('#rank').value;
+  const key = { both: (r) => r.both, worst: (r) => r.worst, A: (r) => r.gA?.ratio ?? null, B: (r) => r.gB?.ratio ?? null }[rank];
+  const out = [];
+  for (const it of byName.values()) {
+    if (!it.A && !it.B) continue;
+    const r = rowOf(it, b, sell);
+    r.key = key(r);
+    if (r.key == null || r.vol < minVol || (cat !== 'all' && it.cat !== cat) || (q && !it.name.toLowerCase().includes(q))) continue;
+    out.push(r);
+  }
+  const sk = sortBy && { A: (r) => r.gA?.ratio, B: (r) => r.gB?.ratio, both: (r) => r.both, cur: (r) => r.curNow, now: (r) => r.now }[sortBy];
+  out.sort((x, y) => sk ? (sk(y) ?? -1) - (sk(x) ?? -1) : y.key - x.key);
+  return out;
 }
 
+// ---- small helpers ----
+const signCls = (ratio) => (ratio == null ? '' : ratio >= 1 ? 'pos' : 'neg');
+const img = (it, cls = '') => Site.ico(it.name, { url: it.img, cls });
+const swatch = (k) => `<span class="dot" style="background:${COL[k]}"></span>`;
+const dayOf = (d) => `day ${d + 1}`;
+function legend() {
+  const C = cur ? (data[cur]?.days ? `day ${data[cur].days}` : loading.total && loading.done < loading.total ? 'loading' : 'not on poe.ninja yet') : 'pick it in the top bar';
+  $('#legend').innerHTML = [['A', PAST[0], data[PAST[0]]?.days ? `${data[PAST[0]].days} days` : ''], ['B', PAST[1], data[PAST[1]]?.days ? `${data[PAST[1]].days} days` : ''], ['C', cur || 'This league', C]]
+    .map(([k, n, s]) => `<span><i class="key" style="border-color:${COL[k]}"></i>${esc(n)}${s ? ` <small>${esc(s)}</small>` : ''}</span>`).join('');
+}
+
+// ---- table ----
+function head() {
+  const cols = [['', 'Item'], ['A', esc(PAST[0]), swatch('A')], ['B', esc(PAST[1]), swatch('B')], ['both', 'Both'], ['', 'Pattern', '', 'hide-s'], ['cur', 'This league', swatch('C'), 'hide-s'], ['now', 'Now', '', 'hide-s']];
+  $('#thead').innerHTML = cols.map(([s, label, sw = '', cls = '']) => {
+    const num = s ? 'n ' : '';
+    return `<th class="${num}${cls}">${s ? `<button data-s="${s}">${sw}${label}${sortBy === s ? ' ▾' : ''}</button>` : label}</th>`;
+  }).join('');
+}
 function spark(r) {
-  const s = r.it.s, W = 150, H = 34, pts = s.map((v, i) => [i, v]).filter((p) => p[1] != null);
-  const lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1])), span = hi - lo || 1;
-  const X = (i) => (i / (s.length - 1)) * (W - 4) + 2, Y = (v) => H - 3 - ((v - lo) / span) * (H - 6);
-  const b = +$('#buy').value - 1;
+  const { b } = settings(), W = 150, H = 34;
+  const ser = ['A', 'B', 'C'].map((k) => [k, r.it[k] ? indexTo(r.it[k].s, b) : null]).filter((x) => x[1]);
+  if (!ser.length) return '';
+  const X = Math.min(90, Math.max(...ser.map((x) => x[1].length)));
+  const vals = ser.flatMap((x) => x[1].slice(0, X)).filter((v) => v > 0);
+  const lo = Math.log(Math.min(1, ...vals)), hi = Math.log(Math.max(1, ...vals)), span = hi - lo || 1;
+  const px = (i) => (i / Math.max(1, X - 1)) * (W - 4) + 2, py = (v) => H - 3 - ((Math.log(v) - lo) / span) * (H - 6);
+  const path = (s) => { let d = '', pen = false; for (let i = 0; i < Math.min(X, s.length); i++) { if (!(s[i] > 0)) { pen = false; continue; } d += (pen ? 'L' : 'M') + px(i).toFixed(1) + ',' + py(s[i]).toFixed(1); pen = true; } return d; };
   return `<svg class="sp" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
-    <polyline points="${pts.map((p) => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="var(--mute)" stroke-width="1.5"/>
-    ${r.buy != null ? `<circle cx="${X(b)}" cy="${Y(r.buy)}" r="3" fill="var(--magic)"/>` : ''}
-    ${r.sell != null ? `<circle cx="${X(r.si)}" cy="${Y(r.sell)}" r="3" fill="${r.roi >= 0 ? 'var(--good)' : 'var(--bad)'}"/>` : ''}</svg>`;
+    <line x1="2" x2="${W - 2}" y1="${py(1)}" y2="${py(1)}" stroke="var(--line)" stroke-width="1"/>
+    ${ser.map(([k, s]) => `<path d="${path(s)}" fill="none" stroke="${COL[k]}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`).join('')}</svg>`;
 }
-const pct = (x) => (x > 0 ? '+' : '') + (Math.abs(x) >= 10 ? Math.round(x * 100).toLocaleString() : (x * 100).toFixed(0)) + '%';
-const img = (it) => Site.ico(it.name, { url: it.img });
+function gainCell(g) {
+  if (!g) return '<td class="n cat">–</td>';
+  const peak = $('#sell').value === 'peak' ? `<div class="cat">peak ${dayOf(g.si)}</div>` : '';
+  return `<td class="n ${signCls(g.ratio)}"><b>${pct(g.ratio)}</b>${peak}</td>`;
+}
+function curCell(r) {
+  const { b } = settings();
+  if (!cur) return '<td class="n hide-s cat">–</td>';
+  if (!r.it.C) return `<td class="n hide-s cat">${data[cur]?.days ? 'no price yet' : '–'}</td>`;
+  if (r.curNow == null) return `<td class="n hide-s cat">day ${r.curDay}<div>buy day ${b + 1} not reached</div></td>`;
+  return `<td class="n hide-s ${signCls(r.curNow)}"><b>${pct(r.curNow)}</b><div class="cat">by day ${r.curDay}</div></td>`;
+}
+function table(all) {
+  head();
+  $('#rows').innerHTML = all.slice(0, shown).map((r) => `<tr aria-selected="${r.it.name === sel}" data-n="${esc(r.it.name)}">
+      <td><div class="it">${img(r.it)}<div><button data-n="${esc(r.it.name)}" data-item="${esc(r.it.name)}">${esc(r.it.name)}</button><div class="cat">${esc(NAMES[r.it.cat] || r.it.cat)} · ~${Math.round(r.vol)} div/day traded early</div></div></div></td>
+      ${gainCell(r.gA)}${gainCell(r.gB)}
+      <td class="n ${signCls(r.both)}">${r.both == null ? '–' : `<b>${pct(r.both)}</b>`}${r.gA && r.gB ? '' : '<div class="cat">one league</div>'}</td>
+      <td class="hide-s">${spark(r)}</td>
+      ${curCell(r)}
+      <td class="n hide-s">${r.now == null ? '–' : Site.fmt(r.now) + (r.pastBuy && r.now < r.pastBuy ? ' <span class="tag good">cheaper</span>' : '')}</td></tr>`).join('') ||
+    `<tr><td colspan="7" class="note">${byName.size ? 'Nothing matches these filters.' : ''}</td></tr>`;
+  $('#more').hidden = all.length <= shown;
+}
+function picks(all) {
+  const top = all.filter((r) => r.gA && r.gB).slice(0, 4);
+  $('#picks').innerHTML = top.map((r) => `<button class="pick" data-n="${esc(r.it.name)}" aria-pressed="${r.it.name === sel}">${img(r.it)}<b data-item="${esc(r.it.name)}">${esc(r.it.name)}</b><span class="roi">${pct($('#rank').value === 'worst' ? r.worst : r.both)} <small>${$('#rank').value === 'worst' ? 'at worst' : 'avg'} · ${pct(r.gA.ratio)} / ${pct(r.gB.ratio)}</small></span></button>`).join('');
+}
 
+// ---- tooltip ----
+function tipAt(box, html, x, y) {
+  let t = box.querySelector('.tip');
+  if (!html) { if (t) t.hidden = true; return; }
+  if (!t) { t = document.createElement('div'); t.className = 'tip'; box.append(t); }
+  t.hidden = false; t.innerHTML = html;
+  const w = t.offsetWidth, h = t.offsetHeight, W = box.clientWidth;
+  let left = x + 14; if (left + w > W) left = Math.max(0, x - 14 - w);
+  t.style.left = left + 'px'; t.style.top = Math.max(0, y - h - 10) + 'px';
+}
+
+// ---- scatter: gain last league (x) vs the league before (y) ----
+let dots = [];
+function scatter(all) {
+  const box = $('#scatter'), W = box.clientWidth || 400, H = Math.round(Math.min(360, Math.max(260, W * 0.8)));
+  const pts = all.filter((r) => r.gA && r.gB);
+  $('#sc-hint').textContent = `Each dot is an item: its gain in ${PAST[0]} across, in ${PAST[1]} up, buying on day ${+$('#buy').value} and selling ${$('#sell').value === 'peak' ? 'at its peak' : 'on day ' + $('#sell').value}. Top right rose in both. Click a dot to see its curves.`;
+  if (!pts.length) { box.innerHTML = `<div class="empty">${byName.size ? 'No item in this filter has both leagues.' : 'Waiting for price history…'}</div>`; dots = []; return; }
+  const M = { l: 48, r: 12, t: 26, b: 34 };
+  const CL = [1 / 20, 50], clamp = (v) => Math.min(CL[1], Math.max(CL[0], v));
+  const xs = pts.map((r) => clamp(r.gA.ratio)), ys = pts.map((r) => clamp(r.gB.ratio));
+  const lo = Math.min(0.5, ...xs, ...ys) / 1.15, hi = Math.max(2, ...xs, ...ys) * 1.15;
+  const L = (v) => Math.log(v), sx = (v) => M.l + (L(v) - L(lo)) / (L(hi) - L(lo)) * (W - M.l - M.r), sy = (v) => H - M.b - (L(v) - L(lo)) / (L(hi) - L(lo)) * (H - M.t - M.b);
+  const tk = ticks(lo, hi, true, 5);
+  dots = pts.map((r, i) => ({ r, x: sx(xs[i]), y: sy(ys[i]) }));
+  const selDot = dots.find((d) => d.r.it.name === sel);
+  box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Scatter of ${pts.length} items: gain in ${esc(PAST[0])} against gain in ${esc(PAST[1])}. The table below lists the same numbers.">
+    <rect x="${sx(1)}" y="${M.t}" width="${W - M.r - sx(1)}" height="${sy(1) - M.t}" fill="var(--good)" opacity=".07"/>
+    ${tk.map((t) => `<line x1="${M.l}" x2="${W - M.r}" y1="${sy(t)}" y2="${sy(t)}" stroke="var(--line)" stroke-width="1"/><text x="${M.l - 6}" y="${sy(t) + 4}" text-anchor="end">${pct(t)}</text>
+      <line y1="${M.t}" y2="${H - M.b}" x1="${sx(t)}" x2="${sx(t)}" stroke="var(--line)" stroke-width="1"/><text x="${sx(t)}" y="${H - M.b + 16}" text-anchor="middle">${pct(t)}</text>`).join('')}
+    <line x1="${M.l}" x2="${W - M.r}" y1="${sy(1)}" y2="${sy(1)}" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <line y1="${M.t}" y2="${H - M.b}" x1="${sx(1)}" x2="${sx(1)}" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="${W - M.r - 6}" y="${M.t + 14}" text-anchor="end" class="lbl">Rose in both</text>
+    <text x="${M.l + 6}" y="${H - M.b - 8}">Fell in both</text>
+    <text x="${W - M.r}" y="${H - 2}" text-anchor="end">${esc(PAST[0])} →</text>
+    <text x="${M.l}" y="${M.t - 10}">↑ ${esc(PAST[1])}</text>
+    ${dots.map((d) => `<circle cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="4" fill="var(--magic)" fill-opacity=".8" stroke="var(--panel)" stroke-width="1.5"/>`).join('')}
+    ${selDot ? `<circle cx="${selDot.x}" cy="${selDot.y}" r="7" fill="var(--gold)" stroke="var(--panel)" stroke-width="2"/><circle cx="${selDot.x}" cy="${selDot.y}" r="10" fill="none" stroke="var(--gold)" stroke-width="1.5"/>` : ''}
+    <circle id="sc-hover" r="7" fill="none" stroke="var(--ink)" stroke-width="2" visibility="hidden"/>
+  </svg>`;
+}
+function nearestDot(e) {
+  const box = $('#scatter'), rc = box.getBoundingClientRect(), x = e.clientX - rc.left, y = e.clientY - rc.top;
+  let best = null, bd = 18 * 18;
+  for (const d of dots) { const dd = (d.x - x) ** 2 + (d.y - y) ** 2; if (dd < bd) { bd = dd; best = d; } }
+  return best;
+}
+$('#scatter').addEventListener('pointermove', (e) => {
+  const d = nearestDot(e), box = $('#scatter'), h = box.querySelector('#sc-hover');
+  if (!d) { tipAt(box, null); h?.setAttribute('visibility', 'hidden'); box.style.cursor = ''; return; }
+  h.setAttribute('cx', d.x); h.setAttribute('cy', d.y); h.setAttribute('visibility', 'visible'); box.style.cursor = 'pointer';
+  tipAt(box, `<b>${esc(d.r.it.name)}</b><div class="r"><span>${swatch('A')}${esc(PAST[0])}</span><span>${pct(d.r.gA.ratio)}</span></div><div class="r"><span>${swatch('B')}${esc(PAST[1])}</span><span>${pct(d.r.gB.ratio)}</span></div>`, d.x, d.y);
+});
+$('#scatter').addEventListener('pointerleave', () => { const box = $('#scatter'); tipAt(box, null); box.querySelector('#sc-hover')?.setAttribute('visibility', 'hidden'); });
+$('#scatter').addEventListener('click', (e) => { const d = nearestDot(e); if (d) select(d.r.it.name); });
+
+// ---- line chart: one item, three leagues, by league day ----
+let lineState = null;
+function line() {
+  const box = $('#line'), it = sel && byName.get(sel.toLowerCase());
+  const { b, sell } = settings();
+  if (!it) { $('#ln-h').textContent = 'Pick an item'; $('#ln-hint').textContent = 'Click a dot, a top pick or an item name.'; box.innerHTML = '<div class="empty">No item picked yet.</div>'; $('#mini').innerHTML = ''; lineState = null; return; }
+  $('#ln-h').innerHTML = `${img(it)}<span data-item="${esc(it.name)}">${esc(it.name)}</span>`;
+  const keys = ['A', 'B', 'C'].filter((k) => it[k]);
+  const sellDay = sell === 'peak' ? null : sell;
+  const longest = Math.max(...keys.map((k) => it[k].s.length));
+  const X = sell === 'peak' ? longest : Math.min(longest, Math.max(sellDay + 8, it.C ? it.C.s.length + 3 : 0, 21));
+  // In "change" mode every league is indexed to its own buy-day price; in "price" mode they share the price axis.
+  const ser = keys.map((k) => {
+    const raw = it[k].s.slice(0, X);
+    const v = mode === 'pct' ? indexTo(raw, b) : raw.map((x) => (x > 0 ? Site.toUnit(x) : null));
+    return { k, v, raw };
+  }).filter((x) => x.v);
+  const missing = keys.filter((k) => !ser.some((x) => x.k === k));
+  $('#ln-hint').textContent = mode === 'pct'
+    ? `Each league's price as a change from its own day ${b + 1} price (the buy day).${missing.length ? ` ${missing.map(lgName).join(' and ')} had no price on day ${b + 1}.` : ''} ${sell === 'peak' ? ' Dots mark each league\'s peak.' : ''} Log scale: equal steps are equal multiples.`
+    : `Price per league day in ${Site.unitLabel() === 'c' ? 'chaos' : Site.unitLabel() === 'ex' ? 'exalted' : 'divine'} at today's rates. Log scale: equal steps are equal multiples.`;
+  if (!ser.length) { box.innerHTML = '<div class="empty">No price on the buy day in any league.</div>'; lineState = null; mini(it); return; }
+  const W = box.clientWidth || 600, H = W < 500 ? 240 : 300, M = { l: 56, r: 60, t: 30, b: 30 };
+  const vals = ser.flatMap((x) => x.v).filter((v) => v > 0);
+  let lo = Math.min(...vals, mode === 'pct' ? 1 : Infinity), hi = Math.max(...vals, mode === 'pct' ? 1 : -Infinity);
+  const log = hi / lo >= 3;
+  if (log) { lo /= 1.12; hi *= 1.12; } else { const p = (hi - lo) * 0.1 || hi * 0.1; lo = Math.max(0, lo - p); hi += p; }
+  const T = (v) => (log ? Math.log(v) : v);
+  const sx = (d) => M.l + (d / Math.max(1, X - 1)) * (W - M.l - M.r), sy = (v) => H - M.b - (T(v) - T(lo)) / (T(hi) - T(lo)) * (H - M.t - M.b);
+  const yt = ticks(lo, hi, log, 5).filter((t) => t > 0 || !log);
+  const ylab = (t) => (mode === 'pct' ? pct(t) : fmtAxis(t));
+  const xstep = X > 60 ? 14 : X > 28 ? 7 : X > 14 ? 3 : 1, xt = [0]; for (let d = xstep - 1; d < X; d += xstep) if (d > 0) xt.push(d);
+  const path = (v) => { let d = '', pen = false; v.forEach((y, i) => { if (!(y > 0)) { pen = false; return; } d += (pen ? 'L' : 'M') + sx(i).toFixed(1) + ',' + sy(y).toFixed(1); pen = true; }); return d; };
+  // Value labels at each line's end, dropped when two would collide (the legend and tooltip still name them).
+  const ends = ser.map((x) => { let i = x.v.length - 1; while (i >= 0 && !(x.v[i] > 0)) i--; return i >= 0 ? { k: x.k, i, y: sy(x.v[i]), val: x.v[i] } : null; }).filter(Boolean);
+  const clash = ends.some((a, i) => ends.some((c, j) => j > i && Math.abs(a.y - c.y) < 15 && Math.abs(sx(a.i) - sx(c.i)) < 70));
+  const ref = (d, label) => d == null || d >= X ? '' : `<line x1="${sx(d)}" x2="${sx(d)}" y1="${M.t - 14}" y2="${H - M.b}" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${sx(d) + 4}" y="${M.t - 18}" class="lbl">${label}</text>`;
+  box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(it.name)} price by league day in ${ser.map((x) => esc(lgName(x.k))).join(', ')}.">
+    ${yt.map((t) => `<line x1="${M.l}" x2="${W - M.r}" y1="${sy(t)}" y2="${sy(t)}" stroke="var(--line)" stroke-width="1"${mode === 'pct' && t === 1 ? ' stroke-opacity="1" style="stroke:var(--mute)"' : ''}/><text x="${M.l - 6}" y="${sy(t) + 4}" text-anchor="end">${ylab(t)}</text>`).join('')}
+    ${xt.map((d) => `<text x="${sx(d)}" y="${H - M.b + 16}" text-anchor="middle">${d === 0 ? 'Day 1' : d + 1}</text>`).join('')}
+    ${ref(b, `Buy day ${b + 1}`)}${ref(sellDay, `Sell day ${sellDay + 1}`)}
+    ${ser.map((x) => `<path d="${path(x.v)}" fill="none" stroke="${COL[x.k]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`).join('')}
+    ${sell === 'peak' ? ser.filter((x) => x.k !== 'C').map((x) => { const g = gain(it[x.k].s, b, 'peak'); return g && g.si < X && x.v[g.si] > 0 ? `<circle cx="${sx(g.si)}" cy="${sy(x.v[g.si])}" r="4.5" fill="${COL[x.k]}" stroke="var(--panel)" stroke-width="2"><title>${esc(lgName(x.k))} peak, day ${g.si + 1}</title></circle>` : ''; }).join('') : ''}
+    ${ends.filter((e) => e.k === 'C').map((e) => `<circle cx="${sx(e.i)}" cy="${e.y}" r="4.5" fill="${COL.C}" stroke="var(--panel)" stroke-width="2"/>`).join('')}
+    ${clash ? '' : ends.map((e) => `<text x="${sx(e.i) + 7}" y="${e.y + 4}" class="lbl">${mode === 'pct' ? pct(e.val) : fmtAxis(e.val)}</text>`).join('')}
+    <g id="ln-x" visibility="hidden"><line y1="${M.t}" y2="${H - M.b}" stroke="var(--ink)" stroke-width="1"/>${ser.map((x) => `<circle data-k="${x.k}" r="4.5" fill="${COL[x.k]}" stroke="var(--panel)" stroke-width="2"/>`).join('')}</g>
+  </svg>`;
+  lineState = { it, ser, X, sx, sy, M, W, H, day: null };
+  mini(it);
+}
+function fmtAxis(v) { const a = Math.abs(v); return a >= 1000 ? Math.round(v / 100) / 10 + 'K' : a >= 10 ? Math.round(v).toString() : a >= 1 ? +v.toFixed(1) + '' : +v.toPrecision(2) + ''; }
+function cross(day) {
+  const st = lineState, box = $('#line');
+  if (!st) return;
+  const g = box.querySelector('#ln-x');
+  if (day == null) { g?.setAttribute('visibility', 'hidden'); tipAt(box, null); st.day = null; return; }
+  day = Math.max(0, Math.min(st.X - 1, day)); st.day = day;
+  const x = st.sx(day);
+  g.querySelector('line').setAttribute('x1', x); g.querySelector('line').setAttribute('x2', x); g.setAttribute('visibility', 'visible');
+  const { b } = settings();
+  const lines = st.ser.map((s) => {
+    const c = g.querySelector(`circle[data-k="${s.k}"]`), v = s.v[day];
+    if (v > 0) { c.setAttribute('cx', x); c.setAttribute('cy', st.sy(v)); c.setAttribute('visibility', 'visible'); } else c.setAttribute('visibility', 'hidden');
+    const p = s.raw[day], base = s.raw[b];
+    return `<div class="r"><span>${swatch(s.k)}${esc(lgName(s.k))}</span><span>${p > 0 ? Site.fmt(p) + (base > 0 ? ' · ' + pct(p / base) : '') : '–'}</span></div>`;
+  });
+  const ys = st.ser.map((s) => s.v[day]).filter((v) => v > 0).map(st.sy);
+  tipAt(box, `<b>Day ${day + 1}</b>${lines.join('')}`, x, ys.length ? Math.min(...ys) : st.M.t + 40);
+}
+$('#line').addEventListener('pointermove', (e) => { const st = lineState; if (!st) return; const x = e.clientX - $('#line').getBoundingClientRect().left; cross(Math.round((x - st.M.l) / (st.W - st.M.l - st.M.r) * (st.X - 1))); });
+$('#line').addEventListener('pointerleave', () => cross(null));
+$('#line').addEventListener('keydown', (e) => {
+  const st = lineState; if (!st) return;
+  const step = { ArrowLeft: -1, ArrowRight: 1, PageDown: 7, PageUp: -7 }[e.key];
+  if (e.key === 'Escape') return cross(null);
+  if (step) { e.preventDefault(); cross((st.day ?? settings().b) + step); }
+});
+$('#line').addEventListener('blur', () => cross(null));
+function mini(it) {
+  const { b, sell } = settings();
+  const r = rowOf(it, b, sell);
+  const row = (k, g) => `<tr><td>${swatch(k)} ${esc(lgName(k))}</td><td>${g ? Site.fmt(g.buy) : '–'}</td><td>${g ? Site.fmt(g.sell) + (sell === 'peak' ? ` <span class="cat">${dayOf(g.si)}</span>` : '') : '–'}</td><td class="${signCls(g?.ratio)}">${g ? pct(g.ratio) : '–'}</td></tr>`;
+  let c = '';
+  if (cur) {
+    const s = it.C?.s, base = s?.[b], last = s?.[s.length - 1];
+    c = `<tr><td>${swatch('C')} ${esc(cur)}</td><td>${base > 0 ? Site.fmt(base) : '–'}</td><td>${last > 0 ? Site.fmt(last) + ` <span class="cat">today, day ${s.length}</span>` : data[cur]?.days ? 'no price yet' : 'not on poe.ninja yet'}</td><td class="${signCls(r.curNow)}">${r.curNow != null ? pct(r.curNow) + ' so far' : '–'}</td></tr>`;
+  }
+  $('#mini').innerHTML = `<thead><tr><th>League</th><th>Day ${b + 1} (buy)</th><th>${sell === 'peak' ? 'Peak' : 'Day ' + (sell + 1)} (sell)</th><th>Gain</th></tr></thead><tbody>${row('A', r.gA)}${row('B', r.gB)}${c}</tbody>`;
+}
+
+// ---- render ----
 function render() {
   const all = rows();
-  const key = { roi: (r) => r.roi, buy: (r) => r.buy, sell: (r) => r.sell, now: (r) => r.now ?? -1 }[sortBy];
-  all.sort((a, b) => key(b) - key(a));
-  $('#picks').innerHTML = all.slice(0, 4).map((r) => `<div class="pick">${img(r.it)}<b data-item="${esc(r.it.name)}">${esc(r.it.name)}</b><span class="roi">${pct(r.roi)}</span></div>`).join('');
-  $('#rows').innerHTML = all.slice(0, shown).map((r) => `<tr>
-      <td><div class="it">${img(r.it)}<div><span data-item="${esc(r.it.name)}">${esc(r.it.name)}</span><div class="cat">${esc(NAMES[r.it.cat] || r.it.cat)} · ~${Math.round(r.vol)} div/day traded early</div></div></div></td>
-      <td class="n">${Site.fmt(r.buy)}</td>
-      <td class="n">${Site.fmt(r.sell)}${$('#sell').value === 'peak' ? `<div class="cat">day ${r.si + 1}</div>` : ''}</td>
-      <td class="n ${r.roi >= 0 ? 'pos' : 'neg'}"><b>${pct(r.roi)}</b></td>
-      <td class="hide-s">${spark(r)}</td>
-      <td class="n hide-s">${r.now == null ? '–' : Site.fmt(r.now) + (r.now < r.buy ? ' <span class="tag good">cheaper</span>' : '')}</td></tr>`).join('') ||
-    '<tr><td colspan="6" class="note">Nothing matches these filters.</td></tr>';
-  $('#more').hidden = all.length <= shown;
-  $('#status').textContent = hist ? `${hist.league}: ${hist.items.length} items, ${hist.days} days from ${hist.start}. ${all.length} match.` : '';
+  if (!sel || !byName.has(sel.toLowerCase())) sel = all.find((r) => r.gA && r.gB)?.it.name || all[0]?.it.name || null;
+  legend(); picks(all); table(all); scatter(all); line();
+  const L = loading;
+  const parts = [PAST[0], PAST[1]].map((l) => data[l]?.days ? `${l}: ${data[l].items.length} items, ${data[l].days} days from ${data[l].start}` : null).filter(Boolean);
+  $('#status').textContent = (L.done < L.total ? `Loading price history: ${L.done} of ${L.total} parts… ` : '') + (parts.length ? parts.join(' · ') + `. ${all.length} match.` : '') +
+    (L.failed.length && L.done >= L.total ? ` Some parts didn't load (${L.failed.map((f) => f[1]).join(', ')}); reload the page to retry.` : '');
 }
-
+let raf = 0;
+const later = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); };
+function select(name) { sel = name; store.set('sel', name); render(); }
 function chips() {
-  const cats = ['all', ...new Set(hist.items.map((i) => i.cat))];
+  const cats = ['all', ...new Set([...byName.values()].filter((i) => i.A || i.B).map((i) => i.cat))];
+  if (!cats.includes(cat)) cat = 'all';
   $('#cats').innerHTML = cats.map((c) => `<button data-c="${esc(c)}" aria-pressed="${c === cat}">${c === 'all' ? 'All' : esc(NAMES[c] || c)}</button>`).join('');
 }
 
-// History comes one category per request (each is cached a month), merged here onto one day axis.
-let loadSeq = 0;
-async function load() {
-  const seq = ++loadSeq, league = $('#lg').value, q = 'league=' + encodeURIComponent(league);
-  $('#status').textContent = "Loading last league's price history… the first load can take a minute.";
-  hist = null;
-  try {
-    const r = await fetch('/api/history?' + q); const meta = await r.json();
-    if (!r.ok) throw new Error(meta.error || r.status);
-    const parts = [], failed = [];
-    let next = 0;
-    const worker = async () => { while (next < meta.types.length) { const t = meta.types[next++];
-      try { const x = await fetch(`/api/history?${q}&type=${t}`); const j = await x.json(); if (!x.ok) throw 0; parts.push(j); } catch { failed.push(t); }
-      if (seq !== loadSeq) return;
-      hist = merge(league, parts); if (!hist.items.some((i) => i.cat === cat)) cat = 'all'; chips(); render();
-      $('#status').textContent = `Loaded ${parts.length} of ${meta.types.length} categories…`; } };
-    await worker(); // one category at a time: poe.ninja rate-limits bursts
-    // Retry what poe.ninja throttled, once, after a pause.
-    if (failed.length && seq === loadSeq) { meta.types = failed.splice(0); next = 0; await new Promise((r) => setTimeout(r, 20000)); if (seq === loadSeq) await worker(); }
-    if (seq !== loadSeq) return;
-    if (!parts.length) throw new Error('no categories loaded');
-    hist = merge(league, parts); chips(); render();
-    if (failed.length) $('#status').textContent += ` (${failed.join(', ')} didn't load; reload the page to retry)`;
-  } catch (e) { if (seq === loadSeq) { hist = null; render(); $('#status').textContent = `Couldn't load price history (${e.message}). Try again in a minute.`; } }
+// History comes one league and category per request (finished leagues are cached a month, the running one 12 hours),
+// one at a time because poe.ninja rate-limits bursts.
+const gen = {};                       // league -> load generation; a newer load of the same league drops the older one's results
+async function loadLeagues(leagues) {
+  const my = {}; for (const l of leagues) { my[l] = gen[l] = (gen[l] || 0) + 1; parts[l] = []; }
+  const fresh = (l) => gen[l] === my[l] && (l !== cur ? PAST.includes(l) : true);
+  const jobs = TYPES.flatMap((t) => leagues.map((l) => [l, t, 0]));
+  loading.total += jobs.length;
+  const run = async (list) => {
+    for (let i = 0; i < list.length; i++) {
+      const [l, t, part] = list[i];
+      if (!fresh(l)) { loading.done++; continue; }
+      try {
+        const r = await fetch(`/api/history?league=${encodeURIComponent(l)}&type=${t}&part=${part}`); const j = await r.json(); if (!r.ok) throw new Error(j.error);
+        if (fresh(l)) {
+          parts[l].push(j);
+          // A big category comes in slices: queue the rest right after its first one.
+          if (part === 0 && j.parts > 1) { const more = Array.from({ length: j.parts - 1 }, (_, k) => [l, t, k + 1]); list.splice(i + 1, 0, ...more); loading.total += more.length; }
+        }
+      } catch { if (fresh(l)) loading.failed.push([l, t, part]); }
+      loading.done++; rebuild(); chips(); later();
+    }
+  };
+  await run(jobs);
+  const retry = loading.failed.filter(([l]) => leagues.includes(l));
+  if (retry.length) {
+    loading.failed = loading.failed.filter((f) => !retry.includes(f)); loading.done -= retry.length;
+    await new Promise((r) => setTimeout(r, 15000));
+    await run(retry);
+  }
+  rebuild(); chips(); render();
 }
-function merge(league, parts) {
-  const DAY = 86400000, ok = parts.filter((p) => p.start && p.items?.length);
-  if (!ok.length) return { league, start: null, days: 0, items: [] };
-  const t0 = Math.min(...ok.map((p) => Date.parse(p.start)));
-  const days = Math.max(...ok.map((p) => Math.round((Date.parse(p.start) - t0) / DAY) + p.days));
-  const items = ok.flatMap((p) => { const off = Math.round((Date.parse(p.start) - t0) / DAY);
-    return p.items.map((it) => ({ ...it, s: [...Array(off).fill(null), ...it.s, ...Array(days - off - it.s.length).fill(it.s[it.s.length - 1] ?? null)], v: [...Array(off).fill(0), ...it.v, ...Array(days - off - it.v.length).fill(0)] })); });
-  return { league, start: new Date(t0).toISOString().slice(0, 10), days, items };
+function runningLeague() { const l = Site.league; return !l || PAST.includes(l) || /^(standard|hardcore)$/i.test(l) || /hardcore|ssf/i.test(l) ? null : l; }
+async function start() {
+  try { const r = await fetch('/api/history'); const m = await r.json(); if (m.past?.length >= 2) PAST = m.past.slice(0, 2); TYPES = m.types || []; }
+  catch { $('#status').textContent = "Couldn't reach the price history service. Try again in a minute."; return; }
+  await Site.ready.catch(() => {});
+  cur = runningLeague();
+  legend();
+  await loadLeagues([...PAST, ...(cur ? [cur] : [])]);
 }
-function loadLive() { Site.prices().then((j) => { live = j.prices || {}; render(); }).catch(() => {}); }
+function loadLive() { Site.prices().then((j) => { live = j.prices || {}; later(); }).catch(() => {}); }
 
+// ---- events ----
 $('#cats').addEventListener('click', (e) => { const b = e.target.closest('button[data-c]'); if (!b) return; cat = b.dataset.c; store.set('cat', cat); chips(); shown = 60; render(); });
-for (const id of ['buy', 'sell', 'vol']) $('#' + id).addEventListener('change', (e) => { store.set(id, e.target.value); shown = 60; render(); });
+for (const id of ['buy', 'sell', 'vol', 'rank']) $('#' + id).addEventListener('change', (e) => { store.set(id, e.target.value); shown = 60; if (id === 'rank') sortBy = null; render(); });
 $('#q').addEventListener('input', () => { shown = 60; render(); });
-$('#lg').addEventListener('change', load);
 $('#more').addEventListener('click', () => { shown += 60; render(); });
-document.querySelector('thead').addEventListener('click', (e) => { const b = e.target.closest('button[data-s]'); if (!b) return; sortBy = b.dataset.s;
-  document.querySelectorAll('th button').forEach((x) => { x.textContent = x.textContent.replace(' ▾', '') + (x === b ? ' ▾' : ''); }); render(); });
+$('#thead').addEventListener('click', (e) => { const b = e.target.closest('button[data-s]'); if (!b) return; sortBy = b.dataset.s; render(); });
+$('#rows').addEventListener('click', (e) => { const b = e.target.closest('button[data-n]'); if (!b) return; select(b.dataset.n); if (innerWidth < 900) $('#line').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+$('#picks').addEventListener('click', (e) => { const b = e.target.closest('button[data-n]'); if (b) select(b.dataset.n); });
+document.querySelector('.seg').addEventListener('click', (e) => { const b = e.target.closest('button[data-m]'); if (!b) return; mode = b.dataset.m; store.set('mode', mode);
+  document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', x === b)); line(); });
+document.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.m === mode));
+new ResizeObserver(later).observe($('.charts'));
 Site.onUnit(render);
-Site.onLeague(loadLive);
-load();
+Site.onLeague(() => {
+  loadLive();
+  const next = runningLeague();
+  if (next !== cur) { if (cur) delete parts[cur], delete data[cur]; cur = next; rebuild(); render(); if (cur) loadLeagues([cur]); }
+});
+start();
 Site.ready.then(loadLive);
-Site.icons().then(render);
-}
+Site.icons().then(later);
 </script>
 </body>
 </html>

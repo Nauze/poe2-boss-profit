@@ -8,7 +8,7 @@ Path of Exile 2 money-making modules, priced live from poe.ninja:
 - `/rolls/` map and tablet rolls: waystone and tablet mods that sell, guide price ranges (sourced, marked guesses), live craft cost and unique tablet prices, prefilled trade searches.
 - `/craft/` craft planner: meta rare gear, craft flowcharts, expected cost from live currency prices, sell-price check via the official trade site (opened by you; nothing calls the trade API).
 
-- `/invest/` league investments: last league's daily price history (via `api/history.js`), buy-day vs sell-day gains, and what's cheaper now.
+- `/invest/` league investments: the last two leagues' daily price history (via `api/history.js`) lined up by league day against the running league, with a "rose in both?" scatter, per-item curves for all three leagues, buy-day vs sell-day gains and what's cheaper now. Maths in `invest/compare.js`. When a league ends, add it to the front of `PAST` in `api/history.js`.
 
 Every page loads `/site.css` (theme colour tokens, four themes) and `/site.js` (top bar, shared league picker, cached price loader `Site.prices()`). 
 ## Adding a module
