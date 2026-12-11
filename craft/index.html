@@ -197,6 +197,7 @@ const save=()=>{try{localStorage.setItem("poe2craft.v1",JSON.stringify(st))}catc
 let LIVE={};
 const live=n=>LIVE[n.toLowerCase()]?.div;
 const price=n=>st.prices[n]!=null?+st.prices[n]:(live(n)??PRICES0[n]??0);
+const money=v=>Site.fmt(v);
 const src=n=>st.prices[n]!=null?"yours":live(n)!=null?"live":"snapshot";
 function loadLive(){Site.prices().then(j=>{LIVE=j.prices||{};if(j.rates?.exalted)EX_PER_DIV=Math.round(j.rates.exalted);const n=Object.keys(LIVE).length;$("#pxsrc").textContent=`Prices: poe.ninja ${j.league}, ${n} items`;go()}).catch(()=>{LIVE={};$("#pxsrc").textContent="Prices: snapshot (poe.ninja unavailable)";go()})}
 const fmt=v=>!isFinite(v)?"–":Math.abs(v)>=100?Math.round(v).toLocaleString():Math.abs(v)>=1?v.toFixed(1):v.toFixed(3);
@@ -224,21 +225,21 @@ function renderDetail(){const r=R.find(x=>x.id===location.hash.slice(1))||R[0];c
  const label=to=>to==="done"?"Finished item":to==="low"?"Stop, sell as is":to==="scrap"?"Scrap":"Step "+(a.ids.indexOf(to)+1);
  const kind=(i,to)=>to==="scrap"?"k-scrap":to==="low"?"k-low":to==="done"||a.ids.indexOf(to)>i?"k-fwd":"k-back";
  const terms=["done","low","scrap"].filter(t=>a.ids.some(k=>r.steps[k].o.some(o=>o[2]===t)));
- const nodes=a.ids.map((k,i)=>{const s=r.steps[k];const c=(s.base?[[r.base[0],1]]:[]).concat(s.c);return `<div class="node" id="n-${k}"><div class="no">Step ${i+1}</div><div class="act">${esc(s.a)}</div>${c.length?`<div class="cost">${c.map(([n,q])=>esc(q+"× "+n)).join(" · ")}, ≈${fmt((s.base?r.base[1]:0)+s.c.reduce((x,[n,q])=>x+q*price(n),0))} div per try · reached ${fmt(a.visits[i])}× on average</div>`:""}<ol>${s.o.map(([t,p,to])=>`<li class="${kind(i,to)}" data-to="${to}"><span>${esc(t)} <small>${p<1?Math.round(p*1000)/10+"%":""}</small></span><span class="to">→ ${label(to)}</span></li>`).join("")}</ol></div>`}).join("")+terms.map(t=>`<div class="node term ${t}" id="n-${t}"><div class="no">${t==="done"?"Finished: sell at full price":t==="low"?"Stopped early: sell as a mid item":"Scrapped: no value"}</div><div class="cost">${t==="done"?Math.round(a.pDone*100):t==="low"?Math.round(a.pLow*100):Math.round(a.pScrap*100)}% of attempts end here</div></div>`).join("");
+ const nodes=a.ids.map((k,i)=>{const s=r.steps[k];const c=(s.base?[[r.base[0],1]]:[]).concat(s.c);return `<div class="node" id="n-${k}"><div class="no">Step ${i+1}</div><div class="act">${esc(s.a)}</div>${c.length?`<div class="cost">${c.map(([n,q])=>esc(q+"× "+n)).join(" · ")}, ≈${money((s.base?r.base[1]:0)+s.c.reduce((x,[n,q])=>x+q*price(n),0))} per try · reached ${fmt(a.visits[i])}× on average</div>`:""}<ol>${s.o.map(([t,p,to])=>`<li class="${kind(i,to)}" data-to="${to}"><span>${esc(t)} <small>${p<1?Math.round(p*1000)/10+"%":""}</small></span><span class="to">→ ${label(to)}</span></li>`).join("")}</ol></div>`}).join("")+terms.map(t=>`<div class="node term ${t}" id="n-${t}"><div class="no">${t==="done"?"Finished: sell at full price":t==="low"?"Stopped early: sell as a mid item":"Scrapped: no value"}</div><div class="cost">${t==="done"?Math.round(a.pDone*100):t==="low"?Math.round(a.pLow*100):Math.round(a.pScrap*100)}% of attempts end here</div></div>`).join("");
  const shop=Object.entries(a.shop).filter(([,v])=>v>0.005).sort((x,y)=>y[1]-x[1]);
  $("#detail").innerHTML=`<div class="item-head"><div><h2>${esc(r.name)}</h2><p style="margin:6px 0">${esc(r.why)}. Used by ${esc(r.builds.join(", "))}.</p><span class="tag ${r.conf==="guess"?"guess":""}">${r.conf==="guess"?"Route is my guess":"Route from a pre-1.0 guide"}</span> <span class="tag guess">Odds are estimates</span></div>
  <div class="tip"><div class="nm">Target item</div><div class="bs">${esc(r.base[0])}</div><ul>${r.mods.map(m=>`<li>${esc(m)}</li>`).join("")}</ul></div></div>
  <div class="grid2"><div><h3 style="margin-bottom:10px">Craft flowchart</h3><div id="flow"><svg aria-hidden="true"></svg>${nodes}</div></div>
  <div><h3>Return on investment</h3>
- <div class="kpi"><div><small>Expected cost per finished attempt</small><b>${fmt(a.cost)} div</b><small>${fmt(a.cost*EX_PER_DIV)} ex at ${EX_PER_DIV} ex/div</small></div>
- <div><small>Expected profit</small><b class="${profit>=0?"pos":"neg"}">${sell?fmt(profit)+" div":"Needs a price"}</b><small>${sell?"ROI "+Math.round(profit/a.cost*100)+"%":"Look it up below"}</small></div></div>
- <p class="mute" style="margin:0">${Math.round(a.pDone*100)}% finish, ${Math.round(a.pLow*100)}% stop early, ${Math.round(a.pScrap*100)}% scrap. Expected sale ${fmt(ev)} div.</p>
+ <div class="kpi"><div><small>Expected cost per finished attempt</small><b>${money(a.cost)}</b><small>${Site.unit==='div'?fmt(a.cost*EX_PER_DIV)+' ex':fmt(a.cost)+' div'}</small></div>
+ <div><small>Expected profit</small><b class="${profit>=0?"pos":"neg"}">${sell?money(profit):"Needs a price"}</b><small>${sell?"ROI "+Math.round(profit/a.cost*100)+"%":"Look it up below"}</small></div></div>
+ <p class="mute" style="margin:0">${Math.round(a.pDone*100)}% finish, ${Math.round(a.pLow*100)}% stop early, ${Math.round(a.pScrap*100)}% scrap. Expected sale ${money(ev)}.</p>
  <label for="sell">Sell price, finished (div)</label><input id="sell" type="number" min="0" step="any" value="${sell||""}" placeholder="From the trade link">
  <label for="low">Sell price, stopped early (div)</label><input id="low" type="number" min="0" step="any" value="${low||""}" placeholder="Optional">
  <p><small>${esc(r.sellRef)}</small></p>
  <small>Trade search league: ${esc(Site.league||st.league)} (change it in the top bar)</small>
  <p><a href="${esc(tradeUrl(r))}" target="_blank" rel="noopener">Open trade search for this item</a><br><small>Opens a rare ${esc(r.slot.toLowerCase())} search sorted by price. Add these mods as filters, then type a typical price from the cheapest 5 comparable listings: ${esc(r.mods.join("; "))}. Check monthly, not per craft.</small></p>
- <details open><summary>Expected shopping list</summary><div class="scroll"><table><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Div</th></tr></thead><tbody>${shop.map(([n,q])=>`<tr><td>${esc(n)}</td><td class="n">${fmt(q)}</td><td class="n">${fmt(n.startsWith("Base: ")?q*r.base[1]:q*price(n))}</td></tr>`).join("")}</tbody></table></div></details>
+ <details open><summary>Expected shopping list</summary><div class="scroll"><table><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Cost</th></tr></thead><tbody>${shop.map(([n,q])=>`<tr><td>${esc(n)}</td><td class="n">${fmt(q)}</td><td class="n">${money(n.startsWith("Base: ")?q*r.base[1]:q*price(n))}</td></tr>`).join("")}</tbody></table></div></details>
  <details><summary>Currency prices (div, editable)</summary><div class="scroll"><table><tbody>${[...new Set(Object.values(r.steps).flatMap(s=>s.c.map(c=>c[0])))].map(n=>`<tr><td>${esc(n)}</td><td class="n"><input data-p="${esc(n)}" type="number" step="any" min="0" value="${+price(n).toPrecision(4)}" style="width:120px;min-height:36px;padding:4px 6px"></td><td><span class="tag${src(n)==="snapshot"?" warn":""}">${src(n)}</span></td></tr>`).join("")}<tr><td>Base: ${esc(r.base[0])}</td><td class="n"><input id="basep" type="number" step="any" min="0" value="${st.sell[r.id]?.base??r.base[1]}" style="width:120px;min-height:36px;padding:4px 6px"></td></tr></tbody></table></div><button id="reset" style="margin-top:8px">Reset my price edits</button></details>
  </div></div>`;
  if(st.sell[r.id]?.base!=null)r.base[1]=+st.sell[r.id].base;
@@ -267,7 +268,7 @@ $("#detail").addEventListener("click",e=>{if(e.target.id==="reset"){st.prices={}
 R.forEach(r=>{if(st.sell[r.id]?.base!=null)r.base[1]=+st.sell[r.id].base});
 const ro=new ResizeObserver(()=>drawEdges());ro.observe(document.body);
 go();
-Site.onLeague(loadLive);Site.ready.then(loadLive);
+Site.onLeague(loadLive);Site.onUnit(go);Site.ready.then(loadLive);
 }
 </script>
 </body></html>

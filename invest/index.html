@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>League investments · PoE2 Profit Tools</title>
+<meta name="description" content="Which Path of Exile 2 currency, fragments and league items gained the most between early league and later, based on last league's poe.ninja price history.">
+<link rel="stylesheet" href="/site.css">
+<script src="/site.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a trader's ledger: what you buy on day 2, what it was worth on day 30.
+   IDEA: last league's price curves laid side by side, so the pattern shows before this league repeats it.
+   PICTURE: the ranked table of sparklines with buy and sell days marked.
+   COLOUR and TYPE: shared theme tokens; Cinzel titles, Inter numbers.
+   LAYOUT: title and controls, top pick strip, ranked table. */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Cinzel,Georgia,serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,44px);color:var(--gold)}h2{font-size:22px}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.sub{color:var(--mute);max-width:70ch;margin:8px 0 0}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin-top:18px}
+label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:44px}
+input[type=search]{min-width:220px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips button{font:inherit;font-size:14px;color:var(--mute);background:transparent;border:1px solid var(--line);border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer}
+.chips button[aria-pressed=true]{color:var(--ink);background:var(--panel2);border-color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px;margin-top:20px}
+.pick{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:36px minmax(0,1fr);gap:4px 10px;align-items:center}
+.pick img{width:36px;height:36px;object-fit:contain;grid-row:span 2}
+.pick b{font-size:15px}.pick .roi{font:700 22px Cinzel,Georgia,serif;color:var(--good)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:18px}
+th{font-size:13px;font-weight:500;color:var(--mute);text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th button{all:unset;cursor:pointer}th button:focus-visible{outline:2px solid var(--gold)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.n{text-align:right;white-space:nowrap}
+.it{display:flex;gap:10px;align-items:center}.it img{width:30px;height:30px;object-fit:contain;flex:none}
+.cat{font-size:12px;color:var(--mute)}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+svg.sp{width:150px;height:34px;display:block}
+.tag{display:inline-block;font-size:12px;padding:1px 6px;border-radius:4px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.tag.good{border-color:var(--good);color:var(--good)}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.more{margin-top:14px;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 16px;min-height:44px;cursor:pointer}
+.scroll{overflow-x:auto}
+.status{font-size:14px;color:var(--mute);margin-top:16px}
+@media(max-width:700px){.hide-s{display:none}svg.sp{width:90px}td,th{padding:7px 4px}table{font-size:14px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Buy early, sell later</h1>
+  <p class="sub">What last league's items cost in the first days versus later, from poe.ninja's daily price history. Items that climbed then are candidates to buy now while the new economy is cheap. Past leagues don't guarantee the next one, so treat this as a shortlist.</p>
+  <div class="ctl">
+    <label>Past league<select id="lg"><option>Forbidden Rites</option><option>Runes of Aldur</option></select></label>
+    <label>Buy on day<select id="buy"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="5">5</option><option value="7">7</option></select></label>
+    <label>Sell on day<select id="sell"><option value="7">7</option><option value="14">14</option><option value="21">21</option><option value="30" selected>30</option><option value="45">45</option><option value="60">60</option><option value="peak">At its peak</option></select></label>
+    <label>Min. daily trade volume<select id="vol"><option value="0">Any</option><option value="5">5 div</option><option value="20" selected>20 div</option><option value="100">100 div</option></select></label>
+    <label>Search<input id="q" type="search" placeholder="e.g. omen, essence, splinter" autocomplete="off"></label>
+  </div>
+  <div class="chips" id="cats" role="group" aria-label="Categories"></div>
+  <p class="status" id="status">Loading last league's price history… the first load can take half a minute.</p>
+  <div class="picks" id="picks"></div>
+  <div class="scroll"><table>
+    <thead><tr>
+      <th>Item</th>
+      <th class="n"><button data-s="buy">Buy price</button></th>
+      <th class="n"><button data-s="sell">Sell price</button></th>
+      <th class="n"><button data-s="roi">Gain ▾</button></th>
+      <th class="hide-s">Whole league</th>
+      <th class="n hide-s"><button data-s="now">Now</button></th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <button class="more" id="more" hidden>Show more</button>
+  <p class="note">Gains are in divine orbs, so they ignore the divine itself getting dearer in exalted and chaos during a league. "Now" is the current price in the league picked in the top bar; a green tag means it's below last league's buy-day price. Data: poe.ninja exchange history (currency, fragments, essences, omens, abyss, breach, delirium, expedition, lineage gems, Verisium, idols, runes, soul cores).</p>
+</main>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const esc = Site.esc;
+const store = { get(k, d) { try { const v = localStorage.getItem('inv:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem('inv:' + k, JSON.stringify(v)); } catch {} } };
+const NAMES = { LineageSupportGems: 'Lineage gems', SoulCores: 'Soul cores', Verisium: 'Verisium' };
+let hist = null, live = {}, cat = store.get('cat', 'all'), sortBy = 'roi', shown = 60;
+for (const id of ['buy', 'sell', 'vol']) { const v = store.get(id, null); if (v != null) $('#' + id).value = v; }
+
+function rows() {
+  if (!hist) return [];
+  const b = +$('#buy').value - 1, sv = $('#sell').value, minVol = +$('#vol').value, q = $('#q').value.trim().toLowerCase();
+  return hist.items.map((it) => {
+    const buy = it.s[b];
+    let si = sv === 'peak' ? -1 : Math.min(+sv - 1, it.s.length - 1);
+    if (sv === 'peak') { let m = -1; for (let d = b + 1; d < it.s.length; d++) if (it.s[d] != null && (m < 0 || it.s[d] > it.s[m])) m = d; si = m; }
+    const sell = si >= 0 ? it.s[si] : null;
+    const early = it.v.slice(0, 14); const vol = early.reduce((a, x) => a + x, 0) / Math.max(1, early.length);
+    const now = live[it.name.toLowerCase()]?.div ?? null;
+    return { it, buy, sell, si, vol, now, roi: buy && sell ? sell / buy - 1 : null };
+  }).filter((r) => r.roi != null && r.vol >= minVol && (cat === 'all' || r.it.cat === cat) && (!q || r.it.name.toLowerCase().includes(q)));
+}
+
+function spark(r) {
+  const s = r.it.s, W = 150, H = 34, pts = s.map((v, i) => [i, v]).filter((p) => p[1] != null);
+  const lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1])), span = hi - lo || 1;
+  const X = (i) => (i / (s.length - 1)) * (W - 4) + 2, Y = (v) => H - 3 - ((v - lo) / span) * (H - 6);
+  const b = +$('#buy').value - 1;
+  return `<svg class="sp" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+    <polyline points="${pts.map((p) => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="var(--mute)" stroke-width="1.5"/>
+    ${r.buy != null ? `<circle cx="${X(b)}" cy="${Y(r.buy)}" r="3" fill="var(--magic)"/>` : ''}
+    ${r.sell != null ? `<circle cx="${X(r.si)}" cy="${Y(r.sell)}" r="3" fill="${r.roi >= 0 ? 'var(--good)' : 'var(--bad)'}"/>` : ''}</svg>`;
+}
+const pct = (x) => (x > 0 ? '+' : '') + (Math.abs(x) >= 10 ? Math.round(x * 100).toLocaleString() : (x * 100).toFixed(0)) + '%';
+const img = (u) => (u ? `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span style="width:30px"></span>');
+
+function render() {
+  const all = rows();
+  const key = { roi: (r) => r.roi, buy: (r) => r.buy, sell: (r) => r.sell, now: (r) => r.now ?? -1 }[sortBy];
+  all.sort((a, b) => key(b) - key(a));
+  $('#picks').innerHTML = all.slice(0, 4).map((r) => `<div class="pick">${img(r.it.img)}<b>${esc(r.it.name)}</b><span class="roi">${pct(r.roi)}</span></div>`).join('');
+  $('#rows').innerHTML = all.slice(0, shown).map((r) => `<tr>
+      <td><div class="it">${img(r.it.img)}<div>${esc(r.it.name)}<div class="cat">${esc(NAMES[r.it.cat] || r.it.cat)} · ~${Math.round(r.vol)} div/day traded early</div></div></div></td>
+      <td class="n">${Site.fmt(r.buy)}</td>
+      <td class="n">${Site.fmt(r.sell)}${$('#sell').value === 'peak' ? `<div class="cat">day ${r.si + 1}</div>` : ''}</td>
+      <td class="n ${r.roi >= 0 ? 'pos' : 'neg'}"><b>${pct(r.roi)}</b></td>
+      <td class="hide-s">${spark(r)}</td>
+      <td class="n hide-s">${r.now == null ? '–' : Site.fmt(r.now) + (r.now < r.buy ? ' <span class="tag good">cheaper</span>' : '')}</td></tr>`).join('') ||
+    '<tr><td colspan="6" class="note">Nothing matches these filters.</td></tr>';
+  $('#more').hidden = all.length <= shown;
+  $('#status').textContent = hist ? `${hist.league}: ${hist.items.length} items, ${hist.days} days from ${hist.start}. ${all.length} match.` : '';
+}
+
+function chips() {
+  const cats = ['all', ...new Set(hist.items.map((i) => i.cat))];
+  $('#cats').innerHTML = cats.map((c) => `<button data-c="${esc(c)}" aria-pressed="${c === cat}">${c === 'all' ? 'All' : esc(NAMES[c] || c)}</button>`).join('');
+}
+
+async function load() {
+  $('#status').textContent = "Loading last league's price history… the first load can take half a minute.";
+  try {
+    const r = await fetch('/api/history?league=' + encodeURIComponent($('#lg').value));
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || r.status);
+    hist = j; if (!hist.items.some((i) => i.cat === cat)) cat = 'all';
+    chips(); render();
+  } catch (e) { hist = null; $('#status').textContent = `Couldn't load price history (${e.message}). Try again in a minute.`; }
+}
+function loadLive() { Site.prices().then((j) => { live = j.prices || {}; render(); }).catch(() => {}); }
+
+$('#cats').addEventListener('click', (e) => { const b = e.target.closest('button[data-c]'); if (!b) return; cat = b.dataset.c; store.set('cat', cat); chips(); shown = 60; render(); });
+for (const id of ['buy', 'sell', 'vol']) $('#' + id).addEventListener('change', (e) => { store.set(id, e.target.value); shown = 60; render(); });
+$('#q').addEventListener('input', () => { shown = 60; render(); });
+$('#lg').addEventListener('change', load);
+$('#more').addEventListener('click', () => { shown += 60; render(); });
+document.querySelector('thead').addEventListener('click', (e) => { const b = e.target.closest('button[data-s]'); if (!b) return; sortBy = b.dataset.s;
+  document.querySelectorAll('th button').forEach((x) => { x.textContent = x.textContent.replace(' ▾', '') + (x === b ? ' ▾' : ''); }); render(); });
+Site.onUnit(render);
+Site.onLeague(loadLive);
+load();
+Site.ready.then(loadLive);
+}
+</script>
+</body>
+</html>

@@ -21,4 +21,4 @@ html[data-skin] body{background:var(--bg);color:var(--ink)}
 .topbar label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);margin:0}
 .topbar select{font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-height:40px;width:auto}
 .topbar .px{font-size:13px;color:var(--mute);white-space:nowrap}
-@media(max-width:700px){.topbar{position:static}.topbar .tools{margin-left:0;width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.topbar label{display:grid;gap:2px}.topbar select{width:100%}.topbar .px{display:none}}
+@media(max-width:700px){.topbar{position:static}.topbar .tools{margin-left:0;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.topbar label{display:grid;gap:2px}.topbar select{width:100%}.topbar .px{display:none}}

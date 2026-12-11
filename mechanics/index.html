@@ -91,8 +91,6 @@ td.lbl{min-width:12em}
   <h1>Which league mechanic pays best right now</h1>
   <p class="sub">Breach, Delirium, Ritual, Expedition and Abyss ranked by what their own rewards are worth per map, priced live from poe.ninja. Which items each one drops comes from poe2wiki.net. How many per map is a guess until you log your own maps, so every amount is editable.</p>
   <div class="bar">
-    <div><div class="status" style="margin-bottom:4px">Show values in</div>
-      <div class="seg" role="group" aria-label="Currency"><button data-u="div">Divine</button><button data-u="chaos">Chaos</button><button data-u="ex">Exalted</button></div></div>
     <label>Maps per hour<input id="mph" type="number" min="1" max="60" step="1"></label>
     <button id="refresh">Refresh prices</button>
     <div class="status" id="status">Loading prices…</div>
@@ -120,12 +118,9 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const store = { get(k, d) { try { const v = localStorage.getItem('mech:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
                 set(k, v) { try { localStorage.setItem('mech:' + k, JSON.stringify(v)); } catch {} } };
-// The value unit is shared with the rest of the site under site:unit.
-const unitStore = { get() { try { return localStorage.getItem('site:unit') || 'div'; } catch { return 'div'; } }, set(u) { try { localStorage.setItem('site:unit', u); } catch {} } };
 
 const COLORS = { breach: '#b06cff', delirium: '#9aa3b5', ritual: '#e0525a', expedition: '#5fb3d9', abyss: '#6fcf6f', conquerors: '#e0a84f' };
 let market = { prices: {}, rates: null };
-let unit = unitStore.get();
 let over = store.get('over', {});   // "mech|label|n": per-map amount, "mech|label|v": price in divine, "mech|_cost": cost per map
 let runs = store.get('runs', {});   // {mech: {maps, got: {label: count}}}
 let mph = store.get('mph', 8);
@@ -134,16 +129,8 @@ if (!MECHANICS.some((m) => m.id === sel)) sel = MECHANICS[0].id;
 
 const mkt = (name) => market.prices[name.toLowerCase()] || null;
 const ov = (k) => (k in over ? over[k] : null);
-const rate = () => (unit === 'ex' ? market.rates?.exalted : unit === 'chaos' ? market.rates?.chaos : 1) || null;
-const SUFFIX = { div: ' div', chaos: ' c', ex: ' ex' };
-function fmt(div, sign) {
-  if (div == null || !Number.isFinite(div)) return '–';
-  if (div === 0) return '0';
-  const r = rate() || 1, u = rate() ? unit : 'div';
-  const v = div * r, a = Math.abs(v);
-  const s = a >= 1000 ? Math.round(v).toLocaleString() : a >= 100 ? v.toFixed(0) : a >= 10 ? v.toFixed(1) : a >= 1 ? v.toFixed(2) : a >= 0.01 ? v.toFixed(3) : v.toPrecision(2);
-  return (sign && v > 0 ? '+' : '') + s + SUFFIX[u];
-}
+// Values are stored in divine; the top bar's "Prices in" picker sets the display unit for every module.
+const fmt = (div, sign) => Site.fmt(div, sign);
 
 // Market price of a reward in divine: one item, the average of a basket, or the best of a basket you choose from.
 function basePrice(r) {
@@ -322,15 +309,7 @@ $('#detail').addEventListener('click', (e) => {
 $('#mph').value = mph;
 $('#mph').onchange = (e) => { mph = Math.max(1, Math.min(60, +e.target.value || 8)); store.set('mph', mph); render(); };
 
-function setUnit(u) {
-  unit = u; unitStore.set(u);
-  document.querySelectorAll('[data-u]').forEach((b) => b.classList.toggle('on', b.dataset.u === u));
-  render();
-}
-document.querySelectorAll('[data-u]').forEach((b) => (b.onclick = () => setUnit(b.dataset.u)));
-// If the shared top bar gets its own unit switcher, follow it.
-if (Site.onUnit) Site.onUnit((u) => setUnit(u));
-addEventListener('storage', (e) => { if (e.key === 'site:unit' && e.newValue) setUnit(e.newValue); });
+Site.onUnit(() => render());
 
 async function loadPrices() {
   $('#status').textContent = 'Loading prices…';
@@ -350,7 +329,7 @@ Site.onLeague(loadPrices);
 $('#refresh').onclick = () => Site.refresh();
 
 $('#datanote').textContent = DATA_NOTE + ' Values count only each mechanic\'s own rewards, on top of normal map loot.';
-setUnit(unit);
+render();
 Site.ready.then(loadPrices);
 }
 </script>

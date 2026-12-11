@@ -80,8 +80,6 @@ footer{font-size:13px;color:var(--dim)}
   <h1>Which pinnacle boss pays best right now</h1>
   <p class="sub">Expected profit per kill for Path of Exile 2 pinnacle bosses: key cost in, unique drops out, priced from poe.ninja. Every chance and price is editable, and your edits stay in this browser.</p>
   <div class="bar">
-    <div><div class="status" style="margin-bottom:4px">Show values in</div>
-      <div class="seg" role="group" aria-label="Currency"><button id="u-div" class="on">Divine</button><button id="u-ex">Exalted</button></div></div>
     <button id="refresh">Refresh prices</button>
     <div class="status" id="status">Loading prices…</div>
   </div>
@@ -110,7 +108,6 @@ const store = { get(k, d) { try { const v = localStorage.getItem('pbe:' + k); re
                 set(k, v) { try { localStorage.setItem('pbe:' + k, JSON.stringify(v)); } catch {} } };
 
 let market = { prices: {}, rates: null };
-let unit = store.get('unit', 'div');
 let over = store.get('over', {});      // {"boss|item|p": number, "boss|item|v": divines, "boss|_loot": n, "boss|_cost": n}
 let sel = location.hash.slice(1) || store.get('sel', BOSSES[0].id);
 if (!BOSSES.some((b) => b.id === sel)) sel = BOSSES[0].id;
@@ -119,16 +116,11 @@ const mkt = (name) => market.prices[name.toLowerCase()] || null;
 const ov = (k) => (k in over ? over[k] : null);
 const price = (b, name) => ov(`${b.id}|${name}|v`) ?? mkt(name)?.div ?? null;
 const chance = (b, d) => ov(`${b.id}|${d.name}|p`) ?? d.p;
-const exRate = () => market.rates?.exalted || null;
-function fmt(div, sign) {
-  if (div == null || !Number.isFinite(div)) return '–';
-  if (div === 0) return '0';
-  const ex = unit === 'ex' && exRate();
-  const v = ex ? div * exRate() : div;
-  const a = Math.abs(v);
-  const s = a >= 1000 ? Math.round(v).toLocaleString() : a >= 100 ? v.toFixed(0) : a >= 10 ? v.toFixed(1) : a >= 1 ? v.toFixed(2) : v.toFixed(3);
-  return (sign && v > 0 ? '+' : '') + s + (ex ? ' ex' : ' div');
-}
+const fmt = (div, sign) => Site.fmt(div, sign);
+// Money inputs show the chosen unit; overrides are stored in divine.
+const uval = (div) => (div == null ? '' : +Site.toUnit(div).toPrecision(4));
+const uph = (m) => (m ? +Site.toUnit(m.div).toPrecision(3) : '?');
+const U = () => Site.unitLabel();
 
 // Probability that each drop appears on one kill.
 function probs(b) {
@@ -249,14 +241,14 @@ function renderDetail() {
     return head + `<tr>
       <td>${icon(r.d.name)}<span class="uname">${esc(r.d.name)}</span>${tag(r)}</td>
       <td class="n"><input type="number" min="0" step="0.1" data-k="${esc(b.id + '|' + r.d.name + '|p')}" value="${chance(b, r.d)}" aria-label="Chance % for ${esc(r.d.name)}"></td>
-      <td class="n"><input type="number" min="0" step="any" data-k="${esc(b.id + '|' + r.d.name + '|v')}" value="${ov(b.id + '|' + r.d.name + '|v') ?? ''}" placeholder="${m ? +m.div.toPrecision(3) : '?'}" aria-label="Price in divine for ${esc(r.d.name)}"></td>
+      <td class="n"><input type="number" min="0" step="any" data-k="${esc(b.id + '|' + r.d.name + '|v')}" value="${uval(ov(b.id + '|' + r.d.name + '|v'))}" placeholder="${uph(m)}" aria-label="Price for ${esc(r.d.name)}"></td>
       <td class="n">${(r.p * 100).toFixed(1)}%</td>
       <td class="n gold">${r.contrib == null ? '–' : fmt(r.contrib)}</td></tr>`;
   }).join('');
   const entry = b.entry.map((e) => {
     const m = mkt(e.name);
     return `<tr><td>${icon(e.name)}${e.qty > 1 ? e.qty + '× ' : ''}${esc(e.name)}${m ? '' : ov(b.id + '|' + e.name + '|v') == null ? '<span class="tag w">no price</span>' : ''}</td>
-      <td class="n"><input type="number" min="0" step="any" data-k="${esc(b.id + '|' + e.name + '|v')}" value="${ov(b.id + '|' + e.name + '|v') ?? ''}" placeholder="${m ? +m.div.toPrecision(3) : '?'}" aria-label="Price in divine for ${esc(e.name)}"></td>
+      <td class="n"><input type="number" min="0" step="any" data-k="${esc(b.id + '|' + e.name + '|v')}" value="${uval(ov(b.id + '|' + e.name + '|v'))}" placeholder="${uph(m)}" aria-label="Price for ${esc(e.name)}"></td>
       <td class="n">${price(b, e.name) == null ? '–' : fmt(price(b, e.name) * e.qty)}</td></tr>`;
   }).join('');
   $('#detail').innerHTML = `
@@ -265,9 +257,9 @@ function renderDetail() {
     <div class="grid">
       <div class="card">
         <div class="scroll"><table>
-          <thead><tr><th>Drop</th><th class="n">Chance %</th><th class="n">Price (div)</th><th class="n">Per kill</th><th class="n">Value</th></tr></thead>
+          <thead><tr><th>Drop</th><th class="n">Chance %</th><th class="n">Price (${U()})</th><th class="n">Per kill</th><th class="n">Value</th></tr></thead>
           <tbody>${rows}</tbody></table></div>
-        <p class="note">Leave a price blank to use poe.ninja (shown greyed). Chances in a "one of" group are weights and get scaled to 100%.</p>
+        <p class="note">Leave a price blank to use poe.ninja (shown greyed). Prices follow the unit picked in the top bar. Chances in a "one of" group are weights and get scaled to 100%.</p>
       </div>
       <div>
         <div class="card">
@@ -277,10 +269,10 @@ function renderDetail() {
           <div class="kv"><span>Loot value</span><b class="gold">${fmt(c.value)}</b><span>Key cost</span><b>${fmt(c.spend)}</b>
             <span>ROI</span><b>${c.roi == null || !c.costKnown ? '–' : Math.round(c.roi * 100) + '%'}</b>
             <span>Loot value with a price</span><b class="${c.coverage < 0.8 ? 'warn' : ''}">${Math.round(c.coverage * 100)}% of drops</b></div>
-          ${entry ? `<table><thead><tr><th>Key</th><th class="n">Price (div)</th><th class="n">Total</th></tr></thead><tbody>${entry}</tbody></table>` : ''}
+          ${entry ? `<table><thead><tr><th>Key</th><th class="n">Price (${U()})</th><th class="n">Total</th></tr></thead><tbody>${entry}</tbody></table>` : ''}
           <div class="bar">
-            <label>Other loot per kill (div)<input type="number" min="0" step="any" data-k="${b.id}|_loot" value="${ov(b.id + '|_loot') ?? ''}" placeholder="0"></label>
-            <label>Other costs per kill (div)<input type="number" min="0" step="any" data-k="${b.id}|_cost" value="${ov(b.id + '|_cost') ?? ''}" placeholder="0"></label>
+            <label>Other loot per kill (${U()})<input type="number" min="0" step="any" data-k="${b.id}|_loot" value="${uval(ov(b.id + '|_loot'))}" placeholder="0"></label>
+            <label>Other costs per kill (${U()})<input type="number" min="0" step="any" data-k="${b.id}|_cost" value="${uval(ov(b.id + '|_cost'))}" placeholder="0"></label>
           </div>
           <div class="bar"><button id="reset">Reset my edits for this boss</button></div>
         </div>
@@ -306,7 +298,7 @@ $('#detail').addEventListener('change', (e) => {
   const t = e.target;
   if (t.id === 'kills') { store.set('kills', +t.value || 10); const b = BOSSES.find((x) => x.id === sel); renderSim(b, calc(b)); return; }
   const k = t.dataset.k; if (!k) return;
-  if (t.value === '' || !Number.isFinite(+t.value)) delete over[k]; else over[k] = +t.value;
+  if (t.value === '' || !Number.isFinite(+t.value)) delete over[k]; else over[k] = k.endsWith('|p') ? +t.value : Site.fromUnit(+t.value);
   store.set('over', over); render();
 });
 $('#detail').addEventListener('click', (e) => {
@@ -314,8 +306,7 @@ $('#detail').addEventListener('click', (e) => {
   for (const k of Object.keys(over)) if (k.startsWith(sel + '|')) delete over[k];
   store.set('over', over); render();
 });
-const setUnit = (u) => { unit = u; store.set('unit', u); $('#u-div').classList.toggle('on', u === 'div'); $('#u-ex').classList.toggle('on', u === 'ex'); render(); };
-$('#u-div').onclick = () => setUnit('div'); $('#u-ex').onclick = () => setUnit('ex');
+Site.onUnit(() => render());
 
 async function loadPrices() {
   $('#status').textContent = 'Loading prices…';
@@ -333,13 +324,12 @@ async function loadPrices() {
     market = { prices: {}, rates: null };
     $('#status').innerHTML = `<span class="warn">Couldn't load poe.ninja prices (${esc(e.message)}).</span> Type prices into the boss table.`;
   }
-  if (!exRate() && unit === 'ex') setUnit('div'); else render();
+  render();
 }
 Site.onLeague(loadPrices);
 $('#refresh').onclick = () => Site.refresh();
 
 $('#datanote').textContent = DATA_NOTE + ' Bosses marked "guess" on a drop have no sampled rate.';
-setUnit(unit);
 render();
 Site.ready.then(loadPrices);
 }
