@@ -168,7 +168,7 @@
       let note = document.getElementById('site-fallback');
       if (p.fallbackFor) {
         if (!note) { note = document.createElement('div'); note.id = 'site-fallback'; note.className = 'site-note'; document.querySelector('header.topbar')?.after(note); }
-        note.textContent = `poe.ninja has no prices for ${p.fallbackFor} yet (a new league takes a few hours to fill in). Showing ${p.league}'s final prices until then.`;
+        note.textContent = `poe.ninja has no prices for ${p.fallbackFor} yet (a new league takes a few hours to fill in). Showing the final prices from ${p.league}, the last league, until then.`;
       } else note?.remove();
     }).catch(() => { px.textContent = ''; });
   }
