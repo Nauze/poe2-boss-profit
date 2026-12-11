@@ -6,7 +6,16 @@ Path of Exile 2 money-making modules, priced live from poe.ninja:
 - `/bosses/` pinnacle boss profit: key cost in, unique drops out, editable chances and prices, run simulator.
 - `/craft/` craft planner: meta rare gear, craft flowcharts, expected cost from live currency prices, sell-price check via the official trade site (opened by you; nothing calls the trade API).
 
-Every page loads `/site.css` (theme colour tokens, four themes) and `/site.js` (top bar, shared league picker, cached price loader `Site.prices()`). A new module is a folder with an `index.html` that includes those two files, plus a line in `MODULES` in `site.js`.
+- `/invest/` league investments: last league's daily price history (via `api/history.js`), buy-day vs sell-day gains, and what's cheaper now.
+
+Every page loads `/site.css` (theme colour tokens, four themes) and `/site.js` (top bar, shared league picker, cached price loader `Site.prices()`). 
+## Adding a module
+
+1. Make a folder, e.g. `gems/`, with an `index.html` whose `<head>` has `<link rel="stylesheet" href="/site.css">` and `<script src="/site.js"></script>`. The top bar appears on its own.
+2. Add one entry to `MODULES` in `site.js` (`href`, `label`, `desc`, `emblem` SVG). It then shows in the top bar and as a card on the home page.
+3. Use the theme variables (`--bg --panel --panel2 --line --ink --mute --gold --rare --magic --good --bad --well`) instead of fixed colours, so all four themes work.
+4. Prices: `await Site.ready; const p = await Site.prices();` gives `{rates, prices}` keyed by lower-case item name, in divine. Show money with `Site.fmt(div)` (follows the chaos/exalted/divine switch) and re-render on `Site.onUnit(fn)` and `Site.onLeague(fn)`.
+5. Static data (drop rates, recipes) goes in a `.js` or `.json` file inside the module's folder. Server-side work goes in `api/` and is shared code in `lib/`.
 
 ## Deploy on Vercel
 
