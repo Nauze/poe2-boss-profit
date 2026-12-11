@@ -100,7 +100,7 @@ td img.uimg{width:28px;height:28px;object-fit:contain;vertical-align:middle;marg
   <h2 id="s-h">How to use this</h2>
   <ol class="src">
     <li>Paste a roll's stash search into your stash to highlight matching waystones or tablets.</li>
-    <li>Open its trade search. It fills the item type, tier and league; add the mods listed on the card with <i>Add Stat Filter</i>, then look at the 5 to 10 cheapest listings.</li>
+    <li>Open its trade search. It fills the item type, tier and the league picked in the top bar (switch it there if it shows Standard); add the mods listed on the card with <i>Add Stat Filter</i>, then look at the 5 to 10 cheapest listings.</li>
     <li>Type the price you saw into the card's "I saw it on trade for" box. Your price replaces the guide range and re-ranks the list. It is saved in this browser; clear the box to go back to the guide.</li>
     <li>Price yours a little under the cheapest similar listing to sell fast. Tablets worth under about 5 ex are not worth listing.</li>
   </ol>
@@ -163,7 +163,7 @@ function sellDiv(r) {
 
 function tradeUrl(r) {
   const league = Site.league || 'Standard';
-  const filters = { type_filters: { filters: { category: { option: r.trade.category } } } };
+  const filters = { type_filters: { filters: { category: { option: r.trade.category }, rarity: { option: 'nonunique' } } } };
   if (r.trade.tier) filters.map_filters = { filters: { map_tier: { min: r.trade.tier } } };
   const query = { status: { option: 'online' }, filters, stats: [{ type: 'and', filters: [] }] };
   if (r.trade.type) query.type = r.trade.type;
