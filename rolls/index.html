@@ -55,9 +55,14 @@ details{grid-column:1/-1}summary{cursor:pointer;font-size:13px;color:var(--mute)
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:12px}
 th{font-size:13px;font-weight:500;color:var(--mute);text-align:left;padding:8px;border-bottom:1px solid var(--line)}
 td{padding:8px;border-bottom:1px solid var(--line)}.n{text-align:right;white-space:nowrap}
-td img{width:28px;height:28px;object-fit:contain;vertical-align:middle;margin-right:8px}
+td img.uimg{width:28px;height:28px;object-fit:contain;vertical-align:middle;margin-right:8px}
 .uname{color:var(--uniq);font-weight:600}
 .src li{margin:4px 0;font-size:14px}
+.head{display:flex;gap:14px;align-items:flex-start}
+.art{flex:none;width:64px;height:64px;object-fit:contain;filter:drop-shadow(0 4px 8px rgb(0 0 0/.4))}
+.ic{width:20px;height:20px;object-fit:contain;vertical-align:middle;margin-right:4px}
+.coins{display:block}.coins .ic{width:18px;height:18px;margin:2px 2px 0 0}
+@media(max-width:600px){.art{width:48px;height:48px}}
 </style>
 </head>
 <body>
@@ -98,13 +103,14 @@ td img{width:28px;height:28px;object-fit:contain;vertical-align:middle;margin-ri
 </section>
 
 <script type="module">
-import { ROLLS, SOURCES, DATA_NOTE } from './rolls.js';
+import { ROLLS, SOURCES, DATA_NOTE, CURRENCY_ICONS, UNIQUE_TABLET_ICONS } from './rolls.js';
 const { esc } = Site;
 const $ = (s) => document.querySelector(s);
 const store = { get(k, d) { try { const v = localStorage.getItem('rolls:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('rolls:' + k, JSON.stringify(v)); } catch {} } };
 
-let unit = store.get('unit', 'chaos');
+// Shared with the other modules: plain string in localStorage site:unit.
+let unit = (() => { try { return localStorage.getItem('site:unit') || 'chaos'; } catch { return 'chaos'; } })();
 let kind = store.get('kind', 'all');
 let market = { prices: {}, rates: null };
 
@@ -122,6 +128,9 @@ function fmt2(v, u) {
   return s + ' ' + ({ div: 'div', ex: 'ex', chaos: 'c' }[u]);
 }
 const mkt = (name) => market.prices[name.toLowerCase()] || null;
+// Icon <img>; hides itself if the image fails so a broken link never shows.
+const ico = (src, cls = 'ic') => (src ? `<img class="${cls}" src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">` : '');
+const curIcon = (n) => mkt(n)?.img || CURRENCY_ICONS[n.toLowerCase()] || null;
 
 function cost(r) {
   if (!r.cost) return null;
@@ -134,7 +143,7 @@ function fragValue(r) {
   const frags = Object.values(market.prices).filter((p) => /crisis fragment/i.test(p.name));
   if (!frags.length) return null;
   const avg = frags.reduce((s, p) => s + p.div, 0) / frags.length;
-  return { each: avg, total: avg * r.fragments, n: frags.length };
+  return { each: avg, total: avg * r.fragments, n: frags.length, img: frags.find((p) => p.img)?.img };
 }
 function sellDiv(r) {
   if (r.sell) { const lo = toDiv(r.sell.lo, r.sell.u), hi = toDiv(r.sell.hi, r.sell.u); return lo == null ? null : { lo, hi, mid: Math.sqrt(lo * hi) }; }
@@ -165,23 +174,26 @@ function render() {
     const f = fragValue(r);
     const margin = s && c && !c.missing.length ? s.mid - c.div : null;
     return `<article class="roll${r.skip ? ' skip' : ''}">
-      <div>
+      <div class="head">
+        ${ico(r.icon, 'art')}
+        <div>
         <h3>${esc(r.name)} <span class="tag k-${r.kind}">${r.kind}</span>${r.guess ? '<span class="tag guess" title="No guide gave a price for this roll">price is a guess</span>' : r.hiGuess ? '<span class="tag guess" title="The guide gave only a lower bound; the top is a guess">top end is a guess</span>' : ''}${r.skip ? '<span class="tag">don\'t list</span>' : ''}</h3>
         <ul class="mods">${r.mods.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>
         <p class="why">${esc(r.why)}</p>
         ${r.note ? `<p class="fine">${esc(r.note)}</p>` : ''}
+        </div>
       </div>
       <div class="money">
         <span class="lbl" style="margin:0">${s?.frag ? 'Sells for (guess: 30–60% of its fragments)' : 'Sells for'}</span>
         <div class="price">${price}</div>
         <div class="pbar" aria-hidden="true"><i style="left:${l}%;width:${Math.max(2, w - l)}%"></i></div>
         <div class="kv">
-          ${f ? `<span>${r.fragments} Crisis Fragments</span><b>${fmt(f.total)}</b>` : ''}
-          ${c ? `<span>Craft cost / try</span><b>${c.missing.length === r.cost.length ? '–' : fmt(c.div)}${c.missing.length ? ' *' : ''}</b>` : ''}
+          ${f ? `<span>${ico(f.img)}${r.fragments} Crisis Fragments</span><b>${fmt(f.total)}</b>` : ''}
+          ${c ? `<span>Craft cost / try <span class="coins">${r.cost.map(([n]) => ico(curIcon(n))).join('')}</span></span><b>${c.missing.length === r.cost.length ? '–' : fmt(c.div)}${c.missing.length ? ' *' : ''}</b>` : ''}
           ${margin != null ? `<span>Margin if it hits</span><b class="${margin >= 0 ? 'pos' : 'neg'}">${margin >= 0 ? '+' : ''}${fmt(margin)}</b>` : ''}
         </div>
       </div>
-      ${c ? `<details><summary>Craft steps${c.missing.length ? ` · * no poe.ninja price yet for ${esc(c.missing.join(', '))}` : ''}</summary><p class="fine">${r.cost.map(([n, q]) => `${q}× ${esc(n)} (${mkt(n) ? fmt(mkt(n).div) : 'no price'})`).join(' · ')}</p><p class="fine">${esc(r.costNote || '')}</p></details>` : ''}
+      ${c ? `<details><summary>Craft steps${c.missing.length ? ` · * no poe.ninja price yet for ${esc(c.missing.join(', '))}` : ''}</summary><p class="fine">${r.cost.map(([n, q]) => `${ico(curIcon(n))}${q}× ${esc(n)} (${mkt(n) ? fmt(mkt(n).div) : 'no price'})`).join(' · ')}</p><p class="fine">${esc(r.costNote || '')}</p></details>` : ''}
       <div class="acts">
         <a class="btn" href="${esc(tradeUrl(r))}" target="_blank" rel="noopener">Trade search ↗</a>
         ${r.stash ? `<code>${esc(r.stash)}</code><button class="sm" data-copy="${esc(r.stash)}">Copy stash search</button>` : ''}
@@ -192,7 +204,7 @@ function render() {
 
   const tabs = Object.values(market.prices).filter((p) => p.src === 'UniqueTablets').sort((a, b) => b.div - a.div);
   $('#uniques').innerHTML = tabs.length
-    ? `<table><thead><tr><th>Tablet</th><th class="n">Price</th><th class="n">7-day change</th></tr></thead><tbody>${tabs.map((p) => `<tr><td>${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy">` : ''}<span class="uname">${esc(p.name)}</span></td><td class="n">${fmt(p.div)}</td><td class="n ${p.change > 0 ? 'pos' : p.change < 0 ? 'neg' : ''}">${p.change == null ? '–' : (p.change > 0 ? '+' : '') + p.change.toFixed(0) + '%'}</td></tr>`).join('')}</tbody></table>`
+    ? `<table><thead><tr><th>Tablet</th><th class="n">Price</th><th class="n">7-day change</th></tr></thead><tbody>${tabs.map((p) => `<tr><td>${ico(p.img || UNIQUE_TABLET_ICONS[p.name.toLowerCase()], 'uimg')}<span class="uname">${esc(p.name)}</span></td><td class="n">${fmt(p.div)}</td><td class="n ${p.change > 0 ? 'pos' : p.change < 0 ? 'neg' : ''}">${p.change == null ? '–' : (p.change > 0 ? '+' : '') + p.change.toFixed(0) + '%'}</td></tr>`).join('')}</tbody></table>`
     : '<p class="fine">No unique tablet prices from poe.ninja for this league yet. New leagues take a few hours to fill in.</p>';
 }
 
@@ -200,7 +212,7 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-copy]'); if (!b) return;
   navigator.clipboard?.writeText(b.dataset.copy).then(() => { b.textContent = 'Copied'; setTimeout(() => (b.textContent = 'Copy stash search'), 1200); });
 });
-$('#unit').onclick = (e) => { const u = e.target.dataset.u; if (u) { unit = u; store.set('unit', u); render(); } };
+$('#unit').onclick = (e) => { const u = e.target.dataset.u; if (u) { unit = u; try { localStorage.setItem('site:unit', u); } catch {} render(); } };
 $('#kind').onclick = (e) => { const k = e.target.dataset.k; if (k) { kind = k; store.set('kind', k); render(); } };
 $('#refresh').onclick = () => Site.refresh();
 
