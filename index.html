@@ -94,7 +94,7 @@ document.getElementById('cards').innerHTML = Site.modules.map((m) => `<a class="
     <span class="emb"><svg viewBox="0 0 48 48" aria-hidden="true">${m.emblem || ''}</svg></span>
     <div><h3>${esc(m.label)}</h3><p>${esc(m.desc || '')}</p><span class="go">Open →</span></div></a>`).join('') +
   `<div class="card soon"><span class="emb"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 10v28M10 24h28" stroke="var(--mute)" stroke-width="4" stroke-linecap="round"/></svg></span>
-    <div><h3>More on the way</h3><p>League mechanic profit, map and tablet rolls, and lineage gem sources are being built.</p></div></div>`;
+    <div><h3>More on the way</h3><p>Map and tablet rolls and lineage gem sources are being built.</p></div></div>`;
 Site.ready.then(movers);
 Site.icons().then(movers);
 Site.onLeague(movers);
