@@ -99,7 +99,8 @@ window.LINEAGE_ART = {
 // The 12 lineage supports added in 1.0.0 (patch notes, "Added the following new Lineage Support Gems"),
 // plus Sin's Lament, added in the Dec 10 1.0 update.
 // Value = the name in the early translated patch notes when it differs, so search finds either.
-// 1.0.0 made Brutus' Brain no longer obtainable, so it is left out. Dreamer's Knell is in the game files but not in the patch notes, so it is left out.
+// Left out though the 1.0 game files have them: Brutus' Brain (patch notes: no longer obtainable), and
+// Atziri's Call, Dreamer's Knell, Styrn's Anthem (not in the 1.0 patch notes, no known source, marked unused/DNT on poe2db).
 window.LINEAGE_NEW = {
   "Darktongue's Reproach": "Blacktongue's Edict",
   "Greatwolf's Bane": null,
@@ -115,8 +116,8 @@ window.LINEAGE_NEW = {
   "Viridi's Lead": "Verdant Guidance",
   "Sin's Lament": null
 };
-// Changes to existing lineage supports in 1.0.0 (patch notes, paraphrased). The full stats panel shows these
-// above the numbers, because the game-data export it reads is still from before 1.0.
+// Changes to existing lineage supports in 1.0.0 (patch notes, paraphrased), shown as "What changed in 1.0".
+// The stats themselves come from data/lineage.json (1.0 export), which already includes them.
 window.LINEAGE_CHANGES = {
   "Ailith's Chimes": ['Now grants a Power Charge when Combo is expended, instead of 25% Surpassing Chance per Combo expended.'],
   "Amanamu's Tithe": ['Reworked: grants an Abyssal Monster Modifier for 20 seconds when you Cull an enemy with Supported Skills (was a 50% chance when a Supported Minion dies).', 'Maximum modifiers gained this way is now 1 (was 3).', 'Level requirement is now 65 (was 25).'],

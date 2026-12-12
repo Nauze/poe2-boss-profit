@@ -8,7 +8,6 @@
 <link rel="stylesheet" href="/site.css">
 <script src="/site.js"></script>
 <script src="./gems.js"></script>
-<script src="./details-extra.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -196,7 +195,7 @@ function visible() {
     (!pick || g.from.includes(pick)));
 }
 
-// ---- Full stats: game-data export (data/lineage.json) + 1.0 gems it doesn't have yet (details-extra.js) ----
+// ---- Full stats: game-data export (data/lineage.json, patch 1.0) ----
 const open = new Set();
 let DETAILS = null, DETAILS_VERSION = '';
 let detailsP = null;
@@ -213,9 +212,8 @@ const line = (t) => nums(kw(t));
 function detail(g) {
   if (!DETAILS) { loadDetails(); return '<p class="mute">Loading stats…</p>'; }
   const key = g.name.toLowerCase();
-  const extra = window.LINEAGE_EXTRA?.[key];
-  const d = extra || DETAILS[key];
-  if (!d) return `<div class="det"><p class="warn">The full stats for this 1.0 gem aren't published in readable game data yet. They'll show here once they are.</p></div>`;
+  const d = DETAILS[key];
+  if (!d) return `<div class="det"><p class="warn">No game data for this gem yet.</p></div>`;
   const chip = (label, v) => v ? `<span class="st"><span>${esc(label)}</span><b>${esc(v)}</b></span>` : '';
   const skills = (d.skills || []).map((sk) => `<section class="sk">
       <h4>Grants: ${esc(sk.name || 'Triggered skill')}</h4>
@@ -228,11 +226,11 @@ function detail(g) {
     <div class="tags">${d.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>
     <div class="stats">${chip('Requires', d.req ? 'Level ' + d.req : '')}${chip('Attribute', (d.attr || []).join(' / '))}${chip('Cooldown', d.cooldown)}</div>
     <p class="desc">${kw(d.text)}</p>
-    ${g.changes && !extra ? `<section class="chg1"><h4>Changed in patch 1.0</h4><ul>${g.changes.map((l) => `<li>${line(l)}</li>`).join('')}</ul><p class="small">The numbers below are from before 1.0. Where they disagree with these changes, the changes win.</p></section>` : ''}
+    ${g.changes ? `<section class="chg1"><h4>What changed in patch 1.0</h4><ul>${g.changes.map((l) => `<li>${line(l)}</li>`).join('')}</ul><p class="small">The stats below already include these changes.</p></section>` : ''}
     <section class="sk sup"><h4>Support effect</h4><ul>${d.support.map((l) => `<li>${line(l)}</li>`).join('')}</ul></section>
     ${skills}
     ${d.flavour ? `<p class="flav">${esc(d.flavour)}</p>` : ''}
-    <p class="src">${extra ? 'Stats from poe2db (patch 1.0), read Dec 11 2026.' : `Stats from the game-data export, version ${esc(DETAILS_VERSION)}${g.changes ? '' : '. The 1.0 patch notes list no change to this gem'}.`}</p>
+    <p class="src">Stats from the game data, version ${esc(DETAILS_VERSION)}.</p>
   </div>`;
 }
 
