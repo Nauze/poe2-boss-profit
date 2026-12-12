@@ -79,3 +79,11 @@ test('1.0 leagues price in exalted: convert to divine', () => {
   const s = parseStash({ core, lines: [{ name: 'U', primaryValue: 1000 }] }, 'UniqueArmours');
   assert.equal(s[0].div, 4);
 });
+
+test('history reads the divine pair, or converts another pair with core.rates', async () => {
+  const { parseHistory } = await import('../lib/ninja.js');
+  const div = parseHistory({ pairs: [{ id: 'divine', history: [{ timestamp: '2026-12-12T00:00:00Z', rate: 0.06, volumePrimaryValue: 10 }, { timestamp: '2026-12-11T00:00:00Z', rate: 0.05 }] }] });
+  assert.deepEqual(div.map((h) => h.div), [0.05, 0.06]);
+  const ex = parseHistory({ core: { primary: 'divine', rates: { exalted: 50 } }, pairs: [{ id: 'exalted', history: [{ timestamp: '2026-12-11T00:00:00Z', rate: 5 }] }] });
+  assert.equal(ex[0].div, 0.1);
+});
