@@ -130,7 +130,7 @@ svg.sp{width:150px;height:34px;display:block}
     <tbody id="rows"></tbody>
   </table></div>
   <button class="more" id="more" hidden>Show more</button>
-  <p class="note">Prices and gains use the unit picked in the top bar (chaos by default), converted at each league's own exchange rate on that day, so a past league's chaos price is what it really cost in chaos then. League days count from the first day poe.ninja has prices. "Both" is the average of the two leagues' gains (geometric, so +100% and -50% make 0%). "This league" is the change from your buy day to today, once the running league reaches it. "Now" is the current price in the league picked in the top bar; a green tag means it's below the past leagues' buy-day price. Click a column title to sort by it; click again to flip highest and lowest. Category buttons can be combined. Data: poe.ninja exchange history (currency, fragments, essences, omens, abyss, breach, delirium, expedition, lineage gems, Verisium, idols, runes, soul cores), refreshed every 12 hours for the running league.</p>
+  <p class="note">Prices and gains use the unit picked in the top bar (chaos by default), converted at each league's own exchange rate on that day, so a past league's chaos price is what it really cost in chaos then. League days count from the first day poe.ninja has prices. "Both" is the average of the two leagues' gains (geometric, so +100% and -50% make 0%). "This league" is the change from your buy day to today, once the running league reaches it. "Now" is the current price in the league picked in the top bar; a green tag means it's below the past leagues' buy-day price. Click a column title to sort by it; click again to flip highest and lowest. Category buttons can be combined. Data: poe.ninja exchange history (currency, fragments, essences, omens, abyss, breach, delirium, expedition, lineage gems, Verisium, idols, runes, soul cores), saved every 12 hours.</p>
 </main>
 
 <script type="module">
@@ -454,6 +454,7 @@ function chips() {
 // one at a time because poe.ninja rate-limits bursts.
 // Bump when the history answers change shape or poe.ninja changes: old answers stay cached a month under the old URL.
 const HV = 2;
+let snap = null;                      // data/history/index.json: which leagues have saved snapshots
 const gen = {};                       // league -> load generation; a newer load of the same league drops the older one's results
 async function loadLeagues(leagues) {
   const my = {}; for (const l of leagues) { my[l] = gen[l] = (gen[l] || 0) + 1; parts[l] = []; }
@@ -465,7 +466,9 @@ async function loadLeagues(leagues) {
       const [l, t, part] = list[i];
       if (!fresh(l)) { loading.done++; continue; }
       try {
-        const r = await fetch(`/api/history?league=${encodeURIComponent(l)}&type=${t}&part=${part}&v=${HV}`); const j = await r.json(); if (!r.ok) throw new Error(j.error);
+        // Saved snapshot first (refreshed every 12 hours by a GitHub Action); poe.ninja via /api/history only if it's missing.
+        let j = part === 0 && snap?.slugs?.[l] ? await fetch(`/data/history/${snap.slugs[l]}/${t}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null) : null;
+        if (!j) { const r = await fetch(`/api/history?league=${encodeURIComponent(l)}&type=${t}&part=${part}&v=${HV}`); j = await r.json(); if (!r.ok) throw new Error(j.error); }
         if (fresh(l)) {
           parts[l].push(j);
           // A big category comes in slices: queue the rest right after its first one.
@@ -490,8 +493,11 @@ async function loadLeagues(leagues) {
 }
 function runningLeague() { const l = Site.league; return !l || PAST.includes(l) || /^(standard|hardcore)$/i.test(l) || /hardcore|ssf|^hc |early access/i.test(l) ? null : l; }
 async function start() {
-  try { const r = await fetch('/api/history'); const m = await r.json(); if (m.past?.length >= 2) PAST = m.past.slice(0, 2); TYPES = m.types || []; }
-  catch { $('#status').textContent = "Couldn't reach the price history service. Try again in a minute."; return; }
+  snap = await fetch('/data/history/index.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  try {
+    if (snap?.past?.length >= 2 && snap.types?.length) { PAST = snap.past.slice(0, 2); TYPES = snap.types; }
+    else { const r = await fetch('/api/history'); const m = await r.json(); if (m.past?.length >= 2) PAST = m.past.slice(0, 2); TYPES = m.types || []; }
+  } catch { $('#status').textContent = "Couldn't reach the price history service. Try again in a minute."; return; }
   await Site.ready.catch(() => {});
   cur = runningLeague();
   legend();
