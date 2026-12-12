@@ -55,7 +55,7 @@ const root = new URL('..', import.meta.url);
 const lineage = (() => { try { return JSON.parse(readFileSync(new URL('data/lineage.json', root), 'utf8')).gems; } catch { return {}; } })();
 const extra = (() => { try { const ctx = { window: {} }; vm.runInNewContext(readFileSync(new URL('lineage/details-extra.js', root), 'utf8'), ctx); return ctx.window.LINEAGE_EXTRA || {}; } catch { return {}; } })();
 const live = (() => { try { const ctx = { window: {} }; vm.runInNewContext(readFileSync(new URL('lineage/gems.js', root), 'utf8'), ctx); return new Set((ctx.window.LINEAGE || []).map((g) => (Array.isArray(g) ? g[0] : g.name).toLowerCase())); } catch { return null; } })();
-for (const [k, g] of Object.entries({ ...lineage, ...extra })) {
+for (const [k, g] of Object.entries({ ...extra, ...lineage })) {
   if (live?.size && !live.has(k)) { delete items[k]; continue; }
   items[k] = { n: g.n, c: 'Lineage Support Gem', ...(g.text && { d: g.text }), ...(g.support?.length && { x: g.support }), ...(g.tags?.length && { t: g.tags }), ...(g.flavour && { f: g.flavour }) };
 }
