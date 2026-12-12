@@ -10,6 +10,23 @@ import { join } from 'node:path';
 import { NINJA, fetchJson, loadHistory, HISTORY_TYPES } from '../lib/ninja.js';
 import { PAST } from '../api/history.js';
 
+// poe.ninja throttles bursts (429), from GitHub's servers too. Pace every request to about one a second,
+// and when it says wait, wait (Retry-After, else a minute) and try again, up to 6 times.
+const realFetch = globalThis.fetch;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let nextAt = 0, waits = 0;
+globalThis.fetch = async (url, opts) => {
+  for (let i = 0; ; i++) {
+    const now = Date.now(); const at = Math.max(now, nextAt); nextAt = at + 1100;
+    if (at > now) await sleep(at - now);
+    // Our own timeout per attempt (the caller's would run out while we wait our turn).
+    const r = await realFetch(url, { ...opts, signal: AbortSignal.timeout(20000) });
+    if (r.status !== 429 || i >= 5) return r;
+    const wait = Math.max(30000, (+r.headers.get('retry-after') || 0) * 1000 || 60000);
+    waits++; nextAt = Date.now() + wait; console.log(`429, waiting ${Math.round(wait / 1000)} s (${url.split('?')[1]})`);
+  }
+};
+
 const UA = `poe2-boss-ev/1.0 (contact: ${process.env.CONTACT || 'https://github.com/Nauze/poe2-boss-profit'})`;
 const force = process.argv.includes('--force');
 const root = new URL('../data/history/', import.meta.url).pathname;
@@ -24,13 +41,14 @@ for (const league of [...PAST, ...(running ? [running] : [])]) {
   for (const type of HISTORY_TYPES) {
     const file = join(root, slug(league), type + '.json');
     if (finished && existsSync(file) && !force) continue;
-    const data = await loadHistory(league, UA, { types: [type], concurrency: 2, minDays: finished ? 7 : 1, deadline: 600000 });
+    const data = await loadHistory(league, UA, { types: [type], concurrency: 1, minDays: finished ? 7 : 1, deadline: 1200000 });
     console.log(`${league} ${type}: ${data.items.length} items, ${data.days} days, ${data.errorCount || 0} errors ${(data.errors || []).slice(0, 2).join(' | ')}`);
     // Keep an older complete file rather than overwrite it with a throttled, partial one.
-    if (data.errorCount && existsSync(file)) { failed++; continue; }
+    if (data.errorCount && (existsSync(file) || !data.items.length)) { failed++; continue; }
     if (finished && data.errorCount) { failed++; continue; }
     writeFileSync(file, JSON.stringify({ ...data, finished, fetchedAt: new Date().toISOString() }));
   }
 }
 writeFileSync(join(root, 'index.json'), JSON.stringify({ past: PAST, running, runningSlug: running && slug(running), types: HISTORY_TYPES, slugs: Object.fromEntries([...PAST, running].filter(Boolean).map((l) => [l, slug(l)])), updated: new Date().toISOString() }, null, 1));
+console.log(`${waits} waits for poe.ninja`);
 console.log(failed ? `${failed} categories kept their old file or were skipped (poe.ninja errors)` : 'all categories saved');

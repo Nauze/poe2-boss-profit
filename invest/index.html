@@ -467,7 +467,7 @@ async function loadLeagues(leagues) {
       if (!fresh(l)) { loading.done++; continue; }
       try {
         // Saved snapshot first (refreshed every 12 hours by a GitHub Action); poe.ninja via /api/history only if it's missing.
-        let j = part === 0 && snap?.slugs?.[l] ? await fetch(`/data/history/${snap.slugs[l]}/${t}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null) : null;
+        let j = part === 0 && snap?.slugs?.[l] ? await fetch(`/data/history/${snap.slugs[l]}/${t}.json`).then((r) => (r.ok ? r.json() : null)).then((x) => (x?.items?.length ? x : null)).catch(() => null) : null;
         if (!j) { const r = await fetch(`/api/history?league=${encodeURIComponent(l)}&type=${t}&part=${part}&v=${HV}`); j = await r.json(); if (!r.ok) throw new Error(j.error); }
         if (fresh(l)) {
           parts[l].push(j);
