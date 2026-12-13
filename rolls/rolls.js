@@ -8,6 +8,8 @@
 // stash: text to paste in the stash search box to highlight these rolls.
 
 const SRC = {
+  ccExp: { label: 'ConquestCapped 1.0 Expedition farming (Dec 13 2026)', url: 'https://conquestcapped.com/guides/path-of-exile-2/expedition-farming-atlas' },
+  rbFarm: { label: 'RankedBoost 1.0 farming values (Dec 12 2026)', url: 'https://rankedboost.com/path-of-exile-2/farming/' },
   ccTier: { label: 'ConquestCapped 1.0 farming tier list (Dec 12 2026)', url: 'https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/' },
   ccWay: { label: 'ConquestCapped 1.0 waystone crafting (Dec 12 2026)', url: 'https://conquestcapped.com/guides/path-of-exile-2/waystone-crafting/' },
   patch10: { label: 'PoE2 1.0 patch notes summary (Waypost)', url: 'https://waypost.gg/poe-2/patch-notes/1-0' },
@@ -46,6 +48,7 @@ export const UNIQUE_TABLET_ICONS = {
 
 // Official trade site stat ids, read from its stat list on Dec 11 2026 (1.0). Used only to prefill the search link you open.
 const S = {
+  logbooks: 1083387327,
   remnant: 3653794255, rareMon: 3793155082, monRarity: 4142653832, itemRarity: 2306002879, extraMod: 588512487,
   omenChance: 4219853180, rerollExtra: 120737942, rerollTwice: 2500154144, extraBreach: 3049505189,
   gold: 1276056105, exp: 57434274, rogue: 3550168289, waystoneQty: 2777224821,
@@ -67,6 +70,13 @@ export const ROLLS = [
     why: 'The Remnant mod alone is what Expedition farmers search for. Also check Sentries, encased bosses and Logbook quantity.',
     sell: { lo: 150, hi: 200, u: 'div' }, src: ['timesaver', 'mmoso', 'ccTier'],
     trade: { category: 'map.tablet', type: 'Expedition Tablet' , and: [S.remnant] }, stash: '"verisium remnant"',
+  },
+  {
+    id: 'exp-logbook', icon: T.exp, kind: 'tablet', name: 'Expedition tablet: Logbook quantity',
+    mods: ['#% increased Quantity of Expedition Logbooks dropped by Runic Monsters', 'Expeditions have +#% Surpassing chance to Duplicate Runic Monsters'],
+    why: 'A 1.0 Expedition guide lists Logbook quantity as the mod for Logbook farming, and Logbooks were about 0.5 div each on Dec 13. No guide has priced the tablet yet.',
+    sell: { lo: 1, hi: 5, u: 'div' }, guess: true, src: ['ccExp'],
+    trade: { category: 'map.tablet', type: 'Expedition Tablet', and: [S.logbooks] }, stash: '"logbooks"',
   },
   {
     id: 'rit-omen', icon: T.rit, kind: 'tablet', name: 'Ritual tablet: rerolls + Omen chance',
@@ -144,8 +154,8 @@ export const ROLLS = [
   {
     id: 'ws-citadel', icon: W(15), kind: 'waystone', name: 'Citadel waystone (600%+ Waystone drop chance)',
     mods: ['#% increased Quantity of Waystones found in Map (stack to 600%+ with tablets and Atlas tree)'],
-    why: 'In 0.5, Waystone drop chance set how many Crisis Fragments the Citadel boss dropped. A 1.0 guide says fragment drops no longer scale with the Waystones-found tablet mod, so this roll has lost its main reason to buy.',
-    sell: { lo: 1, hi: 10, u: 'ex' }, guess: true, skip: true, src: ['maxroll', 'ccTier'],
+    why: 'In 1.0 the Waystones-found mod on tablets no longer adds Crisis Fragments, but the same mod on the waystone itself still counts. So a waystone that carries a big Waystones-found roll is what Citadel runners want now.',
+    sell: { lo: 10, hi: 60, u: 'ex' }, guess: true, src: ['maxroll', 'ccTier', 'rbFarm'], fragments: 3,
     trade: { category: 'map.waystone', tier: 15 , and: [S.waystoneQty] }, stash: '"waystones found"',
   },
   {
@@ -168,4 +178,4 @@ export const ROLLS = [
 
 export const SOURCES = SRC;
 
-export const DATA_NOTE = 'Checked against the 1.0 patch notes on Dec 11 2026: they list no changes to Waystone or Precursor Tablet modifiers, Vaal corruption, Expedition, Ritual or Breach rewards, so the rolls below still apply. What 1.0 does change: commanders in the Conquerors of Wraeclast league use up Waystones and tablets (more demand), the Atlas tree was rebuilt (75 points), and league pinnacle bosses give 3 Atlas points instead of 6. Dec 12 update from 1.0 guides: Expedition, Abyss and Rogue Exiles rank as top farms; Chaotic omens are gone, so crafting waystones to sell is weaker; Citadel fragment drops no longer scale with Waystones found. Sell ranges are still from 0.5.5-era guides until 1.0 prices settle; they refresh twice a day this week. Rows tagged "guess" had no price in any guide.';
+export const DATA_NOTE = 'Checked against the 1.0 patch notes on Dec 11 2026: they list no changes to Waystone or Precursor Tablet modifiers, Vaal corruption, Expedition, Ritual or Breach rewards, so the rolls below still apply. What 1.0 does change: commanders in the Conquerors of Wraeclast league use up Waystones and tablets (more demand), the Atlas tree was rebuilt (75 points), and league pinnacle bosses give 3 Atlas points instead of 6. Dec 12 update from 1.0 guides: Expedition, Abyss and Rogue Exiles rank as top farms; Chaotic omens are gone, so crafting waystones to sell is weaker; Citadel fragment drops no longer scale with the tablet Waystones-found mod (the same mod on the waystone still counts). Dec 13: Logbooks about 0.5 div each, so Logbook-quantity Expedition tablets added. Sell ranges are still from 0.5.5-era guides until 1.0 prices settle; they refresh twice a day this week. Rows tagged "guess" had no price in any guide.';
