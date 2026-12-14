@@ -8,6 +8,10 @@
 // stash: text to paste in the stash search box to highlight these rolls.
 
 const SRC = {
+  ccExp: { label: 'ConquestCapped 1.0 Expedition farming (Dec 13 2026)', url: 'https://conquestcapped.com/guides/path-of-exile-2/expedition-farming-atlas' },
+  rbFarm: { label: 'RankedBoost 1.0 farming values (Dec 12 2026)', url: 'https://rankedboost.com/path-of-exile-2/farming/' },
+  ccTier: { label: 'ConquestCapped 1.0 farming tier list (Dec 12 2026)', url: 'https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/' },
+  ccWay: { label: 'ConquestCapped 1.0 waystone crafting (Dec 12 2026)', url: 'https://conquestcapped.com/guides/path-of-exile-2/waystone-crafting/' },
   patch10: { label: 'PoE2 1.0 patch notes summary (Waypost)', url: 'https://waypost.gg/poe-2/patch-notes/1-0' },
   timesaver: { label: 'timesaver.gg tablet prices (0.5.5, Oct 2026)', url: 'https://timesaver.gg/blog/poe2-tablet-prices-which-mods-worth-divines-0-5-5' },
   mobaAbyss: { label: 'Mobalytics abyss waystone guide (Dec 9 2026)', url: 'https://mobalytics.gg/poe-2/profile/ignatius/guides/waystone-crafting-w-abyss-mod-tierlist' },
@@ -44,6 +48,7 @@ export const UNIQUE_TABLET_ICONS = {
 
 // Official trade site stat ids, read from its stat list on Dec 11 2026 (1.0). Used only to prefill the search link you open.
 const S = {
+  logbooks: 1083387327,
   remnant: 3653794255, rareMon: 3793155082, monRarity: 4142653832, itemRarity: 2306002879, extraMod: 588512487,
   omenChance: 4219853180, rerollExtra: 120737942, rerollTwice: 2500154144, extraBreach: 3049505189,
   gold: 1276056105, exp: 57434274, rogue: 3550168289, waystoneQty: 2777224821,
@@ -55,7 +60,7 @@ export const ROLLS = [
   {
     id: 'exp-full', icon: T.exp, kind: 'tablet', name: 'Expedition tablet: Remnant + Rare Monsters + Rarity',
     mods: ['Expeditions have +#% Surpassing chance to contain an additional Verisium Remnant', 'Map has #% increased number of Rare Monsters', 'Map has #% increased Monster Rarity (15%+)', '#% increased Rarity of Items found in Map (8%+)'],
-    why: 'Top-end Expedition farmers pay most for this stack. Rare Monster count matters most after the Remnant mod.',
+    why: 'Top-end Expedition farmers pay most for this stack. Rare Monster count matters most after the Remnant mod. 1.0 guides rank Grand Expedition as a top farm (S tier), so demand should stay high.',
     sell: { lo: 200, hi: 300, u: 'div' }, src: ['timesaver'],
     trade: { category: 'map.tablet', type: 'Expedition Tablet' , and: [S.remnant, S.rareMon], any: [S.monRarity, S.itemRarity] }, stash: '"verisium remnant"',
   },
@@ -63,8 +68,15 @@ export const ROLLS = [
     id: 'exp-remnant', icon: T.exp, kind: 'tablet', name: 'Expedition tablet: extra Verisium Remnant',
     mods: ['Expeditions have +#% Surpassing chance to contain an additional Verisium Remnant', 'Map has # additional random Modifier (1–2)'],
     why: 'The Remnant mod alone is what Expedition farmers search for. Also check Sentries, encased bosses and Logbook quantity.',
-    sell: { lo: 150, hi: 200, u: 'div' }, src: ['timesaver', 'mmoso'],
+    sell: { lo: 150, hi: 200, u: 'div' }, src: ['timesaver', 'mmoso', 'ccTier'],
     trade: { category: 'map.tablet', type: 'Expedition Tablet' , and: [S.remnant] }, stash: '"verisium remnant"',
+  },
+  {
+    id: 'exp-logbook', icon: T.exp, kind: 'tablet', name: 'Expedition tablet: Logbook quantity',
+    mods: ['#% increased Quantity of Expedition Logbooks dropped by Runic Monsters', 'Expeditions have +#% Surpassing chance to Duplicate Runic Monsters'],
+    why: 'A 1.0 Expedition guide lists Logbook quantity as the mod for Logbook farming, and Logbooks were about 0.5 div each on Dec 13. No guide has priced the tablet yet.',
+    sell: { lo: 1, hi: 5, u: 'div' }, guess: true, src: ['ccExp'],
+    trade: { category: 'map.tablet', type: 'Expedition Tablet', and: [S.logbooks] }, stash: '"logbooks"',
   },
   {
     id: 'rit-omen', icon: T.rit, kind: 'tablet', name: 'Ritual tablet: rerolls + Omen chance',
@@ -90,7 +102,7 @@ export const ROLLS = [
   {
     id: 'tab-utility', icon: T.generic, kind: 'tablet', name: 'Any tablet: Gold, 15%+ Experience or Rogue Exile',
     mods: ['#% increased Gold found in Map (Gold Piles)', '#% increased Experience gain in Map (15%+)', 'Area is inhabited by # additional Rogue Exile'],
-    why: 'Levelling and gold-farming players buy these. Sells steadily rather than for a lot.',
+    why: 'Levelling and gold-farming players buy these. Rogue Exile farming is rated a top 1.0 strategy (S tier), so Rogue Exile tablets should sell best of the three.',
     sell: { lo: 0.5, hi: 1.5, u: 'div' }, src: ['iggm'],
     trade: { category: 'map.tablet' , any: [S.gold, [S.exp, 15], S.rogue] }, stash: '"gold found|experience|rogue exile"',
   },
@@ -113,7 +125,7 @@ export const ROLLS = [
   {
     id: 'ws-abyss', icon: W(16), kind: 'waystone', name: 'Abyss-desecrated waystone (B tier or better)',
     mods: ['Area is overrun by the Abyssal (S tier)', 'Area contains # additional Abysses', '# additional Rare Monsters are spawned from Abysses', 'Tier 15–16, ideally corrupted to 16'],
-    why: 'One of the few rolls with steady demand early on. A good overrun roll on a juicy map is the jackpot.',
+    why: 'One of the few rolls with steady demand early on. A good overrun roll on a juicy map is the jackpot. 1.0 guides rank Abyss as a top farm (S tier).',
     sell: { lo: 40, hi: 400, u: 'ex' }, src: ['mobaAbyss', 'poecur'],
     note: 'Guide: B tier sells for 40 ex minimum, list S tier at 100 ex and drop 20 ex a day, great rolls go for 2–4 div. The top of this range is set at 400 ex as a stand-in for 2–4 div.',
     cost: [['Orb of Alchemy', 1], ['Exalted Orb', 2], ['Omen of Sinistral Necromancy', 1], ['Preserved Vertebrae', 1]],
@@ -124,7 +136,8 @@ export const ROLLS = [
     id: 'ws-rare', icon: W(16), kind: 'waystone', name: 'T16 rare-monster juice waystone',
     mods: ['Map has #% increased number of Rare Monsters', 'Rare Monsters in Map have a #% Surpassing chance to have an additional Modifier', '#% increased Rarity of Items found in Map'],
     why: 'Rare monster count and rarity carry Breach, Ritual and Abyss farms, so these move fast at T16.',
-    sell: { lo: 0.3, hi: 1, u: 'div' }, src: ['iggm', 'maxroll'], hiGuess: true,
+    sell: { lo: 0.2, hi: 0.6, u: 'div' }, src: ['iggm', 'maxroll', 'ccWay'], guess: true,
+    note: '1.0: the Chaotic omens used to target these mods are gone, and a 1.0 guide says crafting waystones to sell lost most of its value. Range lowered from 0.3–1 div (our guess until trade prices settle).',
     cost: [['Orb of Alchemy', 1], ['Exalted Orb', 2], ['Vaal Orb', 1]],
     costNote: 'One attempt: alch a T15, exalt to 6 mods, Vaal for the 1-in-4 tier-up to 16. Most attempts miss the mods you want, so real cost per hit is several times this.',
     trade: { category: 'map.waystone', tier: 16 , and: [S.rareMon] }, stash: '"rare monsters"',
@@ -141,8 +154,8 @@ export const ROLLS = [
   {
     id: 'ws-citadel', icon: W(15), kind: 'waystone', name: 'Citadel waystone (600%+ Waystone drop chance)',
     mods: ['#% increased Quantity of Waystones found in Map (stack to 600%+ with tablets and Atlas tree)'],
-    why: 'Waystone drop chance sets how many Crisis Fragments the Citadel boss drops: about 300–400% gives 2, 600–700% gives 3, about 1200% gives 4.',
-    sell: null, src: ['maxroll'], fragments: 3,
+    why: 'In 1.0 the Waystones-found mod on tablets no longer adds Crisis Fragments, but the same mod on the waystone itself still counts. So a waystone that carries a big Waystones-found roll is what Citadel runners want now.',
+    sell: { lo: 10, hi: 60, u: 'ex' }, guess: true, src: ['maxroll', 'ccTier', 'rbFarm'], fragments: 3,
     trade: { category: 'map.waystone', tier: 15 , and: [S.waystoneQty] }, stash: '"waystones found"',
   },
   {
@@ -165,4 +178,4 @@ export const ROLLS = [
 
 export const SOURCES = SRC;
 
-export const DATA_NOTE = 'Checked against the 1.0 patch notes on Dec 11 2026: they list no changes to Waystone or Precursor Tablet modifiers, Vaal corruption, Expedition, Ritual or Breach rewards, so the rolls below still apply. What 1.0 does change: commanders in the Conquerors of Wraeclast league use up Waystones and tablets (more demand), the Atlas tree was rebuilt (75 points), and league pinnacle bosses give 3 Atlas points instead of 6. Sell ranges are still from 0.5.5-era guides until 1.0 prices settle; they refresh twice a day this week. Rows tagged "guess" had no price in any guide.';
+export const DATA_NOTE = 'Checked against the 1.0 patch notes on Dec 11 2026: they list no changes to Waystone or Precursor Tablet modifiers, Vaal corruption, Expedition, Ritual or Breach rewards, so the rolls below still apply. What 1.0 does change: commanders in the Conquerors of Wraeclast league use up Waystones and tablets (more demand), the Atlas tree was rebuilt (75 points), and league pinnacle bosses give 3 Atlas points instead of 6. Dec 12 update from 1.0 guides: Expedition, Abyss and Rogue Exiles rank as top farms; Chaotic omens are gone, so crafting waystones to sell is weaker; Citadel fragment drops no longer scale with the tablet Waystones-found mod (the same mod on the waystone still counts). Dec 13: Logbooks about 0.5 div each, so Logbook-quantity Expedition tablets added. Sell ranges are still from 0.5.5-era guides until 1.0 prices settle; they refresh twice a day this week. Rows tagged "guess" had no price in any guide.';
