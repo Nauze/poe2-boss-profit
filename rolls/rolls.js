@@ -8,6 +8,7 @@
 // stash: text to paste in the stash search box to highlight these rolls.
 
 const SRC = {
+  oogTabs: { label: 'outof.games tablet prices from poe.ninja (1.0 league, Dec 15 2026)', url: 'https://outof.games/realms/poe2/economy/precursor-tablets/' },
   ccAbyss: { label: 'ConquestCapped 1.0 Abyss farming (Dec 12 2026)', url: 'https://conquestcapped.com/guides/path-of-exile-2/abyss-farming/' },
   ccExp: { label: 'ConquestCapped 1.0 Expedition farming (Dec 13 2026)', url: 'https://conquestcapped.com/guides/path-of-exile-2/expedition-farming-atlas' },
   rbFarm: { label: 'RankedBoost 1.0 farming values (Dec 12 2026)', url: 'https://rankedboost.com/path-of-exile-2/farming/' },
@@ -123,10 +124,10 @@ export const ROLLS = [
     trade: { category: 'map.tablet' , and: [S.extraMod] }, stash: '"additional random"',
   },
   {
-    id: 'tab-base', icon: T.generic, kind: 'tablet', name: 'Plain tablet (Quantity + Effectiveness only)',
+    id: 'tab-base', icon: T.generic, kind: 'tablet', name: 'Plain tablet (no extra mods), sold on the currency exchange',
     mods: ['#% increased Quantity of Waystones found in Map (30–40%)', 'Monsters have 10–15% increased Effectiveness'],
-    why: 'Not worth listing. Socket it and run it.',
-    sell: { lo: 1, hi: 5, u: 'ex' }, src: ['timesaver'], skip: true,
+    why: 'First real 1.0 prices (Dec 15, from poe.ninja): Delirium about 0.4 div, Ritual about 0.27, Abyss and Breach about 0.18, Irradiated about 0.11, Overseer and Temple about 0.03, Expedition about 0.01-0.02 div. Sell Delirium, Ritual, Abyss and Breach in bulk; run the rest.',
+    sell: { lo: 0.013, hi: 0.44, u: 'div' }, src: ['oogTabs'],
     trade: { category: 'map.tablet' }, stash: '',
   },
 
@@ -187,4 +188,4 @@ export const ROLLS = [
 
 export const SOURCES = SRC;
 
-export const DATA_NOTE = 'Checked against the 1.0 patch notes on Dec 11 2026: they list no changes to Waystone or Precursor Tablet modifiers, Vaal corruption, Expedition, Ritual or Breach rewards, so the rolls below still apply. What 1.0 does change: commanders in the Conquerors of Wraeclast league use up Waystones and tablets (more demand), the Atlas tree was rebuilt (75 points), and league pinnacle bosses give 3 Atlas points instead of 6. Dec 12 update from 1.0 guides: Expedition, Abyss and Rogue Exiles rank as top farms; Chaotic omens are gone, so crafting waystones to sell is weaker; Citadel fragment drops no longer scale with the tablet Waystones-found mod (the same mod on the waystone still counts). Dec 13: Logbooks about 0.5 div each, so Logbook-quantity Expedition tablets added. Dec 15: Abyss tablet roll added from the 1.0 Abyss guide (price is a guess). Sell ranges are still from 0.5.5-era guides until 1.0 prices settle; they refresh twice a day this week. Rows tagged "guess" had no price in any guide.';
+export const DATA_NOTE = 'Checked against the 1.0 patch notes on Dec 11 2026: they list no changes to Waystone or Precursor Tablet modifiers, Vaal corruption, Expedition, Ritual or Breach rewards, so the rolls below still apply. What 1.0 does change: commanders in the Conquerors of Wraeclast league use up Waystones and tablets (more demand), the Atlas tree was rebuilt (75 points), and league pinnacle bosses give 3 Atlas points instead of 6. Dec 12 update from 1.0 guides: Expedition, Abyss and Rogue Exiles rank as top farms; Chaotic omens are gone, so crafting waystones to sell is weaker; Citadel fragment drops no longer scale with the tablet Waystones-found mod (the same mod on the waystone still counts). Dec 13: Logbooks about 0.5 div each, so Logbook-quantity Expedition tablets added. Dec 15: Abyss tablet roll added from the 1.0 Abyss guide (price is a guess). Dec 15 evening: first real 1.0 plain-tablet prices from poe.ninja (0.01–0.44 div by type). Sell ranges are still from 0.5.5-era guides until 1.0 prices settle; they refresh twice a day this week. Rows tagged "guess" had no price in any guide.';
