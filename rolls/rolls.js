@@ -8,6 +8,7 @@
 // stash: text to paste in the stash search box to highlight these rolls.
 
 const SRC = {
+  ccAbyss: { label: 'ConquestCapped 1.0 Abyss farming (Dec 12 2026)', url: 'https://conquestcapped.com/guides/path-of-exile-2/abyss-farming/' },
   ccExp: { label: 'ConquestCapped 1.0 Expedition farming (Dec 13 2026)', url: 'https://conquestcapped.com/guides/path-of-exile-2/expedition-farming-atlas' },
   rbFarm: { label: 'RankedBoost 1.0 farming values (Dec 12 2026)', url: 'https://rankedboost.com/path-of-exile-2/farming/' },
   ccTier: { label: 'ConquestCapped 1.0 farming tier list (Dec 12 2026)', url: 'https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/' },
@@ -32,6 +33,7 @@ const T = {
 const W = (tier) => `${CDN}Maps/EndgameMaps/EndgameMap${tier}.webp`;
 // Fallback art for craft currencies poe.ninja may not list.
 export const CURRENCY_ICONS = {
+  pitRewards: 4256531808,
   'distilled paranoia': CDN + 'Currency/DistilledEmotions/DistilledParanoia.webp',
   'preserved vertebrae': CDN + 'Currency/Abyss/PreservedSpine.webp',
 };
@@ -77,6 +79,13 @@ export const ROLLS = [
     why: 'A 1.0 Expedition guide lists Logbook quantity as the mod for Logbook farming, and Logbooks were about 0.5 div each on Dec 13. No guide has priced the tablet yet.',
     sell: { lo: 1, hi: 5, u: 'div' }, guess: true, src: ['ccExp'],
     trade: { category: 'map.tablet', type: 'Expedition Tablet', and: [S.logbooks] }, stash: '"logbooks"',
+  },
+  {
+    id: 'abyss-tab', icon: CDN + 'Currency/PrecursorTablets/PrecursorTabletAbyss.webp', kind: 'tablet', name: 'Abyss tablet: extra Abysses, rares or pit rewards',
+    mods: ['Area contains # additional Abysses', '# additional Rare Monsters are spawned from Abysses', 'Abyss Pits in Map are twice as likely to have Rewards'],
+    why: 'Abyss is rated a top 1.0 farm. The 1.0 Abyss guide names these mods for its omen and chest farms, but warns that tablets that cost too much eat the profit. No guide has priced them yet.',
+    sell: { lo: 0.2, hi: 2, u: 'div' }, guess: true, src: ['ccAbyss', 'ccTier'],
+    trade: { category: 'map.tablet', type: 'Abyss Tablet', any: [S.moreAbysses, S.abyssRares, S.pitRewards] }, stash: '"abysses|twice as likely"',
   },
   {
     id: 'rit-omen', icon: T.rit, kind: 'tablet', name: 'Ritual tablet: rerolls + Omen chance',
@@ -178,4 +187,4 @@ export const ROLLS = [
 
 export const SOURCES = SRC;
 
-export const DATA_NOTE = 'Checked against the 1.0 patch notes on Dec 11 2026: they list no changes to Waystone or Precursor Tablet modifiers, Vaal corruption, Expedition, Ritual or Breach rewards, so the rolls below still apply. What 1.0 does change: commanders in the Conquerors of Wraeclast league use up Waystones and tablets (more demand), the Atlas tree was rebuilt (75 points), and league pinnacle bosses give 3 Atlas points instead of 6. Dec 12 update from 1.0 guides: Expedition, Abyss and Rogue Exiles rank as top farms; Chaotic omens are gone, so crafting waystones to sell is weaker; Citadel fragment drops no longer scale with the tablet Waystones-found mod (the same mod on the waystone still counts). Dec 13: Logbooks about 0.5 div each, so Logbook-quantity Expedition tablets added. Sell ranges are still from 0.5.5-era guides until 1.0 prices settle; they refresh twice a day this week. Rows tagged "guess" had no price in any guide.';
+export const DATA_NOTE = 'Checked against the 1.0 patch notes on Dec 11 2026: they list no changes to Waystone or Precursor Tablet modifiers, Vaal corruption, Expedition, Ritual or Breach rewards, so the rolls below still apply. What 1.0 does change: commanders in the Conquerors of Wraeclast league use up Waystones and tablets (more demand), the Atlas tree was rebuilt (75 points), and league pinnacle bosses give 3 Atlas points instead of 6. Dec 12 update from 1.0 guides: Expedition, Abyss and Rogue Exiles rank as top farms; Chaotic omens are gone, so crafting waystones to sell is weaker; Citadel fragment drops no longer scale with the tablet Waystones-found mod (the same mod on the waystone still counts). Dec 13: Logbooks about 0.5 div each, so Logbook-quantity Expedition tablets added. Dec 15: Abyss tablet roll added from the 1.0 Abyss guide (price is a guess). Sell ranges are still from 0.5.5-era guides until 1.0 prices settle; they refresh twice a day this week. Rows tagged "guess" had no price in any guide.';
