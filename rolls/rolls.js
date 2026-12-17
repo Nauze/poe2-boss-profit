@@ -8,6 +8,7 @@
 // stash: text to paste in the stash search box to highlight these rolls.
 
 const SRC = {
+  p2wTabs: { label: 'poe2way tablet mod price impact (811 listings, 1.0, Dec 17 2026)', url: 'https://www.poe2way.com/db/tablets/en' },
   oogTabs: { label: 'outof.games tablet prices from poe.ninja (1.0 league, Dec 15 2026)', url: 'https://outof.games/realms/poe2/economy/precursor-tablets/' },
   ccAbyss: { label: 'ConquestCapped 1.0 Abyss farming (Dec 12 2026)', url: 'https://conquestcapped.com/guides/path-of-exile-2/abyss-farming/' },
   ccExp: { label: 'ConquestCapped 1.0 Expedition farming (Dec 13 2026)', url: 'https://conquestcapped.com/guides/path-of-exile-2/expedition-farming-atlas' },
@@ -117,6 +118,14 @@ export const ROLLS = [
     trade: { category: 'map.tablet' , any: [S.gold, [S.exp, 15], S.rogue] }, stash: '"gold found|experience|rogue exile"',
   },
   {
+    id: 'tab-unique-rare', icon: T.generic, kind: 'tablet', name: 'Any tablet: Unique Monsters get an extra rare mod',
+    mods: ['Unique Monsters have 1 additional Rare Modifier', 'Map has #% increased number of Rare Monsters (25–35%)', '#% increased Rarity of Items found in Map (8–12%)'],
+    why: 'From 811 live 1.0 listings (Dec 17): this mod lifts a tablet price about 1.6x, the most of any tablet mod. Rare Monsters adds about 1.4x and item rarity about 1.2x. Waystone quantity lowers it (0.7x).',
+    sell: { lo: 0.02, hi: 0.7, u: 'div' }, src: ['p2wTabs', 'oogTabs'],
+    note: 'Range is the plain-tablet price (0.013–0.44 div) times 1.6. The site calls these multipliers estimates from listings, not sale prices.',
+    trade: { category: 'map.tablet', and: [S.rareMon] }, stash: '"unique monsters have"',
+  },
+  {
     id: 'tab-extra', icon: T.generic, kind: 'tablet', name: 'Any tablet with extra random map mods',
     mods: ['Map has # additional random Modifier (1–2)'],
     why: 'This is the price floor for a tablet worth listing.',
@@ -188,4 +197,4 @@ export const ROLLS = [
 
 export const SOURCES = SRC;
 
-export const DATA_NOTE = 'Checked against the 1.0 patch notes on Dec 11 2026: they list no changes to Waystone or Precursor Tablet modifiers, Vaal corruption, Expedition, Ritual or Breach rewards, so the rolls below still apply. What 1.0 does change: commanders in the Conquerors of Wraeclast league use up Waystones and tablets (more demand), the Atlas tree was rebuilt (75 points), and league pinnacle bosses give 3 Atlas points instead of 6. Dec 12 update from 1.0 guides: Expedition, Abyss and Rogue Exiles rank as top farms; Chaotic omens are gone, so crafting waystones to sell is weaker; Citadel fragment drops no longer scale with the tablet Waystones-found mod (the same mod on the waystone still counts). Dec 13: Logbooks about 0.5 div each, so Logbook-quantity Expedition tablets added. Dec 15: Abyss tablet roll added from the 1.0 Abyss guide (price is a guess). Dec 15 evening: first real 1.0 plain-tablet prices from poe.ninja (0.01–0.44 div by type). Sell ranges are still from 0.5.5-era guides until 1.0 prices settle; they refresh twice a day this week. Rows tagged "guess" had no price in any guide.';
+export const DATA_NOTE = 'Checked against the 1.0 patch notes on Dec 11 2026: they list no changes to Waystone or Precursor Tablet modifiers, Vaal corruption, Expedition, Ritual or Breach rewards, so the rolls below still apply. What 1.0 does change: commanders in the Conquerors of Wraeclast league use up Waystones and tablets (more demand), the Atlas tree was rebuilt (75 points), and league pinnacle bosses give 3 Atlas points instead of 6. Dec 12 update from 1.0 guides: Expedition, Abyss and Rogue Exiles rank as top farms; Chaotic omens are gone, so crafting waystones to sell is weaker; Citadel fragment drops no longer scale with the tablet Waystones-found mod (the same mod on the waystone still counts). Dec 13: Logbooks about 0.5 div each, so Logbook-quantity Expedition tablets added. Dec 15: Abyss tablet roll added from the 1.0 Abyss guide (price is a guess). Dec 15 evening: first real 1.0 plain-tablet prices from poe.ninja (0.01–0.44 div by type). Dec 17: live listing data says Unique-monster rare mod (1.6x), Rare Monsters (1.4x) and item rarity (1.2x) raise tablet prices most; Waystone quantity lowers them. Sell ranges are still from 0.5.5-era guides until 1.0 prices settle; they refresh twice a day this week. Rows tagged "guess" had no price in any guide.';
